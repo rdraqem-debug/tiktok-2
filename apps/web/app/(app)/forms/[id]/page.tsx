@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormPublish } from '@/components/form-publish';
-import { api, DEMO_ACCOUNT_ID } from '@/lib/api';
+import { api, activeAccount } from '@/lib/api';
 import { statusLabel } from '@/lib/status-labels';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +16,7 @@ const OUTCOME: Record<string, { label: string; tone: 'approved' | 'pending' | 'r
 };
 
 export default async function FormDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const account = await activeAccount();
   const { id } = await params;
   const form = await api.form(id);
   if (!form) return <p className="text-[12px]">النموذج غير موجود.</p>;
@@ -36,7 +37,7 @@ export default async function FormDetailPage({ params }: { params: Promise<{ id:
       <Card>
         <CardHeader><CardTitle>الإرسال</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-2 text-[12px]">
-          <FormPublish account={DEMO_ACCOUNT_ID} formId={form.id} status={form.status} publicKey={form.publicKey} />
+          <FormPublish account={account.id} formId={form.id} status={form.status} publicKey={form.publicKey} />
         </CardContent>
       </Card>
 

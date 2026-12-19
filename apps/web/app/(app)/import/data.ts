@@ -1,7 +1,5 @@
 import { cookies } from 'next/headers';
-import { ACCOUNT_ID } from './shared';
-
-export { ACCOUNT_ID };
+import { activeAccount } from '@/lib/api';
 
 const INTERNAL = process.env.API_INTERNAL_URL ?? 'http://localhost:3000';
 
@@ -26,7 +24,7 @@ export interface BatchView {
 export async function loadImports(): Promise<BatchView[]> {
   try {
     const cookieHeader = (await cookies()).toString();
-    const response = await fetch(`${INTERNAL}/accounts/${ACCOUNT_ID}/import/history`, {
+    const response = await fetch(`${INTERNAL}/accounts/${(await activeAccount()).id}/import/history`, {
       headers: { cookie: cookieHeader, accept: 'application/json' },
       cache: 'no-store',
     });

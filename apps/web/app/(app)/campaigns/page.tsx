@@ -3,13 +3,14 @@ import { ActionButton } from '@/components/actions';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CampaignForm } from '@/components/campaign-form';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 import { AcquisitionCells, AcquisitionHeaders, AcquisitionLegend } from '@/components/acquisition';
 import { BudgetChange } from './budget-change';
 
 export const dynamic = 'force-dynamic';
 
 export default async function CampaignsPage() {
+  const account = await activeAccount();
   const campaigns = await api.campaigns();
 
   return (
@@ -21,7 +22,7 @@ export default async function CampaignsPage() {
             آخر 30 يوم · الإيقاف يُنشئ طلب تغيير، ولا يوقف الحملة مباشرة
           </span>
         </div>
-        <CampaignForm accountId={DEMO_ACCOUNT_ID} />
+        <CampaignForm accountId={account.id} />
       </CardHeader>
       <CardContent className="overflow-x-auto p-0">
         <table className="w-full min-w-[1180px] text-right text-[12px]">
@@ -88,7 +89,7 @@ export default async function CampaignsPage() {
                       <ActionButton
                         label="طلب إيقاف"
                         variant="outline"
-                        path={`/accounts/${DEMO_ACCOUNT_ID}/campaigns/${campaign.id}/pause`}
+                        path={`/accounts/${account.id}/campaigns/${campaign.id}/pause`}
                         body={{ reason: `إيقاف ${campaign.name}` }}
                         confirmText="إنشاء طلب إيقاف لهذه الحملة؟"
                       />
@@ -96,7 +97,7 @@ export default async function CampaignsPage() {
                       <ActionButton
                         label="طلب تشغيل"
                         variant="outline"
-                        path={`/accounts/${DEMO_ACCOUNT_ID}/campaigns/${campaign.id}/resume`}
+                        path={`/accounts/${account.id}/campaigns/${campaign.id}/resume`}
                         body={{ reason: `تشغيل ${campaign.name}` }}
                         confirmText="إنشاء طلب تشغيل لهذه الحملة؟"
                       />

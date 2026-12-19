@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { drainOutbox, enqueueEvent, isCrmEventType, loadCrmConfig } from '@raqeem/crm'
 import { crmDb, hasDatabase } from '../../settings/crm/store'
 import { recordIntakeAttribution } from '@/lib/inbox-attribution'
+import { activeAccount } from '@/lib/api';
 
 /**
  * Shared intake logic for /crm/lead and /crm/events.
@@ -56,7 +57,7 @@ export async function handleIntake(request: Request): Promise<Response> {
   // from its own attribution events. Absent fields change nothing.
   const attributionId = await recordIntakeAttribution(db, {
     phone: String((body as Record<string, unknown>)?.phone ?? ''),
-    adAccountId: String((body as Record<string, unknown>)?.adAccountId ?? process.env.NEXT_PUBLIC_DEMO_ACCOUNT_ID ?? 'acct_ksa_demo'),
+    adAccountId: String((body as Record<string, unknown>)?.adAccountId ?? (await activeAccount()).id),
     campaignId: (body as Record<string, unknown>)?.campaignId as string | undefined,
     adGroupId: (body as Record<string, unknown>)?.adGroupId as string | undefined,
     adId: (body as Record<string, unknown>)?.adId as string | undefined,

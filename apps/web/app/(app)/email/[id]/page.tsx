@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmailCampaignActions } from '@/components/email-campaign-actions';
 import { RefusalBlock } from '@/components/refusal-block';
 import { describeRefusal } from '@/lib/refusals';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +23,7 @@ const ROW: Record<string, { label: string; tone: 'approved' | 'pending' | 'neutr
 };
 
 export default async function EmailCampaignPage({ params }: { params: Promise<{ id: string }> }) {
+  const account = await activeAccount();
   const { id } = await params;
   const campaign = await api.emailCampaign(id);
   if (!campaign) {
@@ -62,7 +63,7 @@ export default async function EmailCampaignPage({ params }: { params: Promise<{ 
           <CardTitle>الإرسال</CardTitle>
         </CardHeader>
         <CardContent>
-          <EmailCampaignActions accountId={DEMO_ACCOUNT_ID} campaignId={campaign.id} status={campaign.status} />
+          <EmailCampaignActions accountId={account.id} campaignId={campaign.id} status={campaign.status} />
         </CardContent>
       </Card>
 

@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MessageCampaignForm } from '@/components/message-campaign-form';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +17,7 @@ function when(value: string | null): string {
 }
 
 export default async function MessagesPage() {
+  const account = await activeAccount();
   const campaigns = await api.messageCampaigns();
 
   return (
@@ -82,7 +83,7 @@ export default async function MessagesPage() {
           <CardTitle>حملة جديدة</CardTitle>
         </CardHeader>
         <CardContent>
-          <MessageCampaignForm accountId={DEMO_ACCOUNT_ID} />
+          <MessageCampaignForm accountId={account.id} />
         </CardContent>
       </Card>
     </div>

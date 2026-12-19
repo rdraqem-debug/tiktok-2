@@ -1,10 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmailCampaignForm } from '@/components/email-campaign-form';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
 export default async function NewEmailCampaignPage() {
+  const account = await activeAccount();
   const templates = (await api.templates({ channel: 'sms' })) ?? [];
   const approved = templates.filter((template) => template.status === 'approved');
   const addresses = (await api.contactAddresses('sms')) ?? [];
@@ -34,7 +35,7 @@ export default async function NewEmailCampaignPage() {
             <CardTitle>بيانات الحملة</CardTitle>
           </CardHeader>
           <CardContent>
-            <EmailCampaignForm accountId={DEMO_ACCOUNT_ID} templates={approved} addressCount={addresses.length} channel="sms" />
+            <EmailCampaignForm accountId={account.id} templates={approved} addressCount={addresses.length} channel="sms" />
           </CardContent>
         </Card>
       )}

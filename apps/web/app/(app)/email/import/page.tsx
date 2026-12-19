@@ -1,10 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AddressImportForm } from '@/components/address-import-form';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AddressImportPage() {
+  const account = await activeAccount();
   const batches = (await api.importBatches('email')) ?? [];
   return (
     <div className="flex flex-col gap-4">
@@ -20,7 +21,7 @@ export default async function AddressImportPage() {
           <CardTitle>الدفعة</CardTitle>
         </CardHeader>
         <CardContent>
-          <AddressImportForm accountId={DEMO_ACCOUNT_ID} />
+          <AddressImportForm accountId={account.id} />
         </CardContent>
       </Card>
       <Card>

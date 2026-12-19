@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ACCOUNT_ID } from './shared';
+import { useAccountId } from '@/components/account-provider';
 
 interface Preview {
   filename: string;
@@ -66,6 +66,7 @@ function GrainNote({ grain }: { grain: 'campaign' | 'ad_group' }) {
 
 /** Drop a TikTok export, see exactly what will be written, then commit it. */
 export function ImportClient() {
+  const accountId = useAccountId();
   const router = useRouter();
   const [filename, setFilename] = useState<string | null>(null);
   const [content, setContent] = useState<string | null>(null);
@@ -83,7 +84,7 @@ export function ImportClient() {
       const text = await file.text();
       setFilename(file.name);
       setContent(text);
-      const response = await fetch(`/api/accounts/${ACCOUNT_ID}/import/preview`, {
+      const response = await fetch(`/api/accounts/${accountId}/import/preview`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ filename: file.name, content: text }),
@@ -113,7 +114,7 @@ export function ImportClient() {
     setBusy('commit');
     setError(null);
     try {
-      const response = await fetch(`/api/accounts/${ACCOUNT_ID}/import/commit`, {
+      const response = await fetch(`/api/accounts/${accountId}/import/commit`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ filename, content }),

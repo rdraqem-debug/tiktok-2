@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AcquisitionCells, AcquisitionHeaders, AcquisitionLegend, CostCell } from '@/components/acquisition';
 import { MetricChart } from '@/components/metric-chart';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 import type { EntityPerformance } from '@/lib/types';
 import { statusLabel } from '@/lib/status-labels';
 
@@ -84,6 +84,7 @@ function MetricsCells({ row }: { row: EntityPerformance | null }) {
 }
 
 export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
+  const account = await activeAccount();
   const { id } = await params;
   const [detail, audiences, assets] = await Promise.all([api.campaign(id), api.audiences(), api.creativeAssets()]);
 
@@ -145,7 +146,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
               {statusLabel(campaign.status)}
             </Badge>
             <DuplicateButton
-              path={`/accounts/${DEMO_ACCOUNT_ID}/campaigns/${campaign.id}/duplicate`}
+              path={`/accounts/${account.id}/campaigns/${campaign.id}/duplicate`}
               label="تكرار الحملة"
               confirmText="إنشاء نسخة مسودة من الحملة بكل مجموعاتها وإعلاناتها؟"
               redirectTo="newCampaign"
@@ -154,14 +155,14 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
               <ActionButton
                 label="اجعلها جاهزة للنشر"
                 variant="outline"
-                path={`/accounts/${DEMO_ACCOUNT_ID}/campaigns/${campaign.id}/ready`}
+                path={`/accounts/${account.id}/campaigns/${campaign.id}/ready`}
                 confirmText="تحويل المسودة إلى جاهزة للنشر؟ تحتاج مجموعة إعلانية وإعلاناً واحداً على الأقل."
               />
             ) : null}
             {campaign.status === 'READY' ? (
               <ActionButton
                 label="نشر"
-                path={`/accounts/${DEMO_ACCOUNT_ID}/campaigns/${campaign.id}/publish`}
+                path={`/accounts/${account.id}/campaigns/${campaign.id}/publish`}
                 confirmText="النشر يُنشئ طلب تغيير يحتاج موافقة ثانية، وينتظر ربط حساب تيك توك. أنشئ الطلب؟"
               />
             ) : null}
@@ -169,14 +170,14 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
               <ActionButton
                 label="طلب إيقاف"
                 variant="outline"
-                path={`/accounts/${DEMO_ACCOUNT_ID}/campaigns/${campaign.id}/pause`}
+                path={`/accounts/${account.id}/campaigns/${campaign.id}/pause`}
                 body={{ reason: `إيقاف ${campaign.name}` }}
                 confirmText="إنشاء طلب إيقاف لهذه الحملة؟"
               />
             ) : null}
             {deletable ? (
               <DeleteButton
-                path={`/accounts/${DEMO_ACCOUNT_ID}/campaigns/${campaign.id}`}
+                path={`/accounts/${account.id}/campaigns/${campaign.id}`}
                 label="حذف الحملة"
                 confirmText="حذف الحملة وكل مجموعاتها وإعلاناتها؟ لا يمكن الرجوع."
                 redirectTo="/campaigns"
@@ -215,7 +216,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         </CardHeader>
         <CardContent>
           <CampaignForm
-            accountId={DEMO_ACCOUNT_ID}
+            accountId={account.id}
             approvalNote={approvalNote}
             campaign={{
               id: campaign.id,
@@ -274,7 +275,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       <Card>
         <CardHeader>
           <CardTitle>المجموعات الإعلانية ({detail.adGroups.length})</CardTitle>
-          {isDraft ? <AdGroupForm accountId={DEMO_ACCOUNT_ID} campaignId={campaign.id} audiences={audienceOptions} /> : null}
+          {isDraft ? <AdGroupForm accountId={account.id} campaignId={campaign.id} audiences={audienceOptions} /> : null}
         </CardHeader>
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full min-w-[1420px] text-right text-[12px]">
@@ -324,7 +325,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                     <td className="px-4 py-2">
                       <div className="flex flex-col items-start gap-2">
                         <AdGroupForm
-                          accountId={DEMO_ACCOUNT_ID}
+                          accountId={account.id}
                           campaignId={campaign.id}
                           audiences={audienceOptions}
                           approvalNote={approvalNote}
@@ -336,13 +337,13 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                           }}
                         />
                         <DuplicateButton
-                          path={`/accounts/${DEMO_ACCOUNT_ID}/ad-groups/${group.id}/duplicate`}
+                          path={`/accounts/${account.id}/ad-groups/${group.id}/duplicate`}
                           label="تكرار المجموعة"
                           confirmText="إنشاء نسخة مسودة من المجموعة وإعلاناتها؟"
                         />
                         {deletable ? (
                           <DeleteButton
-                            path={`/accounts/${DEMO_ACCOUNT_ID}/ad-groups/${group.id}`}
+                            path={`/accounts/${account.id}/ad-groups/${group.id}`}
                             confirmText="حذف المجموعة وإعلاناتها؟"
                           />
                         ) : null}
@@ -365,7 +366,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
           <Card key={`ads-${group.id}`}>
             <CardHeader>
               <CardTitle>إعلانات {group.name} ({ads.length})</CardTitle>
-              {isDraft ? <AdForm accountId={DEMO_ACCOUNT_ID} adGroupId={group.id} assets={assetOptions} /> : null}
+              {isDraft ? <AdForm accountId={account.id} adGroupId={group.id} assets={assetOptions} /> : null}
             </CardHeader>
             <CardContent>
               {ads.length === 0 ? (
@@ -429,7 +430,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                         </div>
                         <div className="flex flex-col items-start gap-2">
                           <AdForm
-                            accountId={DEMO_ACCOUNT_ID}
+                            accountId={account.id}
                             adGroupId={group.id}
                             assets={assetOptions}
                             approvalNote={approvalNote}
@@ -446,12 +447,12 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                             }}
                           />
                           <DuplicateButton
-                            path={`/accounts/${DEMO_ACCOUNT_ID}/ads/${ad.id}/duplicate`}
+                            path={`/accounts/${account.id}/ads/${ad.id}/duplicate`}
                             label="تكرار الإعلان"
                             confirmText="إنشاء نسخة مسودة من الإعلان بنفس الإبداع والنص؟"
                           />
                           {deletable ? (
-                            <DeleteButton path={`/accounts/${DEMO_ACCOUNT_ID}/ads/${ad.id}`} confirmText="حذف الإعلان؟" />
+                            <DeleteButton path={`/accounts/${account.id}/ads/${ad.id}`} confirmText="حذف الإعلان؟" />
                           ) : null}
                         </div>
                       </li>

@@ -1,10 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TemplateEditor } from '@/components/template-editor';
-import { DEMO_ACCOUNT_ID } from '@/lib/api';
+import { activeAccount } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
-export default function NewTemplatePage() {
+export default async function NewTemplatePage() {
+  const account = await activeAccount();
   return (
     <div className="flex flex-col gap-4">
       <div>
@@ -18,7 +19,7 @@ export default function NewTemplatePage() {
           <CardTitle>بيانات القالب</CardTitle>
         </CardHeader>
         <CardContent>
-          <TemplateEditor accountId={DEMO_ACCOUNT_ID} />
+          <TemplateEditor accountId={account.id} />
         </CardContent>
       </Card>
     </div>

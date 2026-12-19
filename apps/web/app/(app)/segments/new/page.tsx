@@ -1,10 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SegmentBuilder } from '@/components/segment-builder';
-import { api, DEMO_ACCOUNT_ID } from '@/lib/api';
+import { api, activeAccount } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
 export default async function NewSegmentPage() {
+  const account = await activeAccount();
   const fields = (await api.segmentFields())?.fields ?? [];
   return (
     <div className="flex flex-col gap-4">
@@ -22,7 +23,7 @@ export default async function NewSegmentPage() {
           {fields.length === 0 ? (
             <p className="text-[12px]">تعذّر تحميل الحقول من الخادم.</p>
           ) : (
-            <SegmentBuilder fields={fields} account={DEMO_ACCOUNT_ID} />
+            <SegmentBuilder fields={fields} account={account.id} />
           )}
         </CardContent>
       </Card>

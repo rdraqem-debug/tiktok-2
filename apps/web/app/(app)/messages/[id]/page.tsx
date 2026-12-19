@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CampaignSend } from '@/components/campaign-send';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +19,7 @@ function when(value: string | null): string {
 }
 
 export default async function MessageCampaignPage({ params }: { params: Promise<{ id: string }> }) {
+  const account = await activeAccount();
   const { id } = await params;
   const campaign = await api.messageCampaign(id);
   if (!campaign) {
@@ -41,7 +42,7 @@ export default async function MessageCampaignPage({ params }: { params: Promise<
             {campaign.sentCount} · فشل {campaign.failedCount} · أُنشئت {when(campaign.createdAt)}
           </p>
         </div>
-        <CampaignSend accountId={DEMO_ACCOUNT_ID} campaignId={campaign.id} status={campaign.status} />
+        <CampaignSend accountId={account.id} campaignId={campaign.id} status={campaign.status} />
       </div>
 
       <Card>

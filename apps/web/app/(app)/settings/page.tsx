@@ -1,11 +1,12 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { GrantForm, RevokeGrant } from '@/components/grant-form';
-import { api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
 export default async function SettingsPage() {
+  const account = await activeAccount();
   const [grants, rules] = await Promise.all([api.grants(), api.rules()]);
 
   return (
@@ -16,7 +17,7 @@ export default async function SettingsPage() {
           <span className="text-[11px] text-[color:var(--color-muted)]">مستخدم × حساب × إجراء × عميل</span>
         </CardHeader>
         <CardContent className="border-b border-[color:var(--color-line)] pb-3">
-          <GrantForm accountId={grants?.[0]?.adAccount ?? 'acct_ksa_demo'} />
+          <GrantForm accountId={account.id} />
           <p className="mt-2 text-[11px] text-[color:var(--color-muted)]">
             كل صلاحية صف في الجدول: تُضاف وتُلغى من هنا، وكلاهما يُسجَّل في سجل التدقيق باسم المنفّذ.
           </p>

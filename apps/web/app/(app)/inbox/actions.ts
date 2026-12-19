@@ -2,9 +2,9 @@
 
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { activeAccount } from '@/lib/api';
 
 const INTERNAL = process.env.API_INTERNAL_URL ?? 'http://localhost:3000';
-const ACCOUNT = process.env.NEXT_PUBLIC_DEMO_ACCOUNT_ID ?? 'acct_ksa_demo';
 
 export interface InboxActionResult {
   ok: boolean;
@@ -12,12 +12,13 @@ export interface InboxActionResult {
   detail: string[];
 }
 
-function account(): string {
-  return ACCOUNT;
+async function resolveAccountPath(path: string): Promise<string> {
+  if (!path.includes('/accounts/@active')) return path;
+  return path.replace('/accounts/@active', `/accounts/${(await activeAccount()).id}`);
 }
 
 async function call(path: string, method: 'POST' | 'GET', body?: unknown): Promise<{ status: number; payload: any }> {
-  const response = await fetch(`${INTERNAL}${path}`, {
+  const response = await fetch(`${INTERNAL}${await resolveAccountPath(path)}`, {
     method,
     headers: { 'content-type': 'application/json', cookie: (await cookies()).toString() },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -53,7 +54,7 @@ export async function replyAction(_prev: InboxActionResult | null, formData: For
   if (kind === 'text' && !text) return { ok: false, message: 'اكتب نص الرسالة أولاً', detail: [] };
 
   try {
-    const { status, payload } = await call(`/accounts/${account()}/inbox/conversations/${handle}/messages`, 'POST',
+    const { status, payload } = await call(`/accounts/@active/inbox/conversations/${handle}/messages`, 'POST',
       kind === 'template' ? { template: { name: templateName, language } } : { text });
     revalidatePath(`/inbox/${handle}`);
     if (status < 300 && payload?.ok) {
@@ -98,7 +99,7 @@ export async function stateAction(_prev: InboxActionResult | null, formData: For
   const handle = String(formData.get('handle') ?? '');
   const state = String(formData.get('state') ?? 'open') as 'open' | 'pending' | 'closed';
   try {
-    const { status, payload } = await call(`/accounts/${account()}/inbox/conversations/${handle}/state`, 'POST', { state });
+    const { status, payload } = await call(`/accounts/@active/inbox/conversations/${handle}/state`, 'POST', { state });
     revalidatePath(`/inbox/${handle}`);
     revalidatePath('/inbox');
     if (status < 300) return { ok: true, message: `حالة المحادثة الآن: ${state}`, detail: [] };
@@ -113,7 +114,7 @@ export async function assignAction(_prev: InboxActionResult | null, formData: Fo
   const raw = String(formData.get('assignee') ?? '');
   const assignee = raw === '' ? null : raw;
   try {
-    const { status, payload } = await call(`/accounts/${account()}/inbox/conversations/${handle}/assignee`, 'POST', { assignee });
+    const { status, payload } = await call(`/accounts/@active/inbox/conversations/${handle}/assignee`, 'POST', { assignee });
     revalidatePath(`/inbox/${handle}`);
     revalidatePath('/inbox');
     if (status < 300) return { ok: true, message: assignee ? 'أُسندت المحادثة' : 'أُزيل الإسناد', detail: [] };
@@ -128,7 +129,7 @@ export async function noteAction(_prev: InboxActionResult | null, formData: Form
   const body = String(formData.get('body') ?? '').trim();
   if (!body) return { ok: false, message: 'الملاحظة فارغة', detail: [] };
   try {
-    const { status, payload } = await call(`/accounts/${account()}/inbox/conversations/${handle}/notes`, 'POST', { body });
+    const { status, payload } = await call(`/accounts/@active/inbox/conversations/${handle}/notes`, 'POST', { body });
     revalidatePath(`/inbox/${handle}`);
     if (status < 300) return { ok: true, message: 'حُفظت الملاحظة', detail: ['الملاحظات داخلية ولا تصل للعميل.'] };
     return failure(status, payload);
@@ -144,7 +145,7 @@ export async function followUpAction(_prev: InboxActionResult | null, formData: 
   const assignee = String(formData.get('assignee') ?? '').trim();
   if (!dueAt) return { ok: false, message: 'حدّد موعد المتابعة', detail: [] };
   try {
-    const { status, payload } = await call(`/accounts/${account()}/inbox/conversations/${handle}/follow-ups`, 'POST', {
+    const { status, payload } = await call(`/accounts/@active/inbox/conversations/${handle}/follow-ups`, 'POST', {
       dueAt: new Date(dueAt).toISOString(),
       note: note || null,
       assignee: assignee || null,
@@ -163,7 +164,7 @@ export async function followUpStatusAction(_prev: InboxActionResult | null, form
   const status = String(formData.get('status') ?? 'done') as 'done' | 'cancelled';
   try {
     const { status: code, payload } = await call(
-      `/accounts/${account()}/inbox/conversations/${handle}/follow-ups/${id}/status`,
+      `/accounts/@active/inbox/conversations/${handle}/follow-ups/${id}/status`,
       'POST',
       { status },
     );
@@ -180,7 +181,7 @@ export async function savedReplyAction(_prev: InboxActionResult | null, formData
   const body = String(formData.get('body') ?? '').trim();
   if (!title || !body) return { ok: false, message: 'العنوان والنص مطلوبان', detail: [] };
   try {
-    const { status, payload } = await call(`/accounts/${account()}/inbox/saved-replies`, 'POST', { title, body });
+    const { status, payload } = await call(`/accounts/@active/inbox/saved-replies`, 'POST', { title, body });
     revalidatePath('/inbox');
     if (status < 300) return { ok: true, message: 'حُفظ الرد الجاهز', detail: [] };
     return failure(status, payload);
@@ -190,7 +191,7 @@ export async function savedReplyAction(_prev: InboxActionResult | null, formData
 }
 
 export async function markReadAction(handle: string): Promise<void> {
-  await call(`/accounts/${account()}/inbox/conversations/${handle}/read`, 'POST', {}).catch(() => undefined);
+  await call(`/accounts/@active/inbox/conversations/${handle}/read`, 'POST', {}).catch(() => undefined);
   revalidatePath('/inbox');
   revalidatePath(`/inbox/${handle}`);
 }

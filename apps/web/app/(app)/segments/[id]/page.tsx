@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SegmentActions } from '@/components/segment-actions';
-import { api, DEMO_ACCOUNT_ID } from '@/lib/api';
+import { api, activeAccount } from '@/lib/api';
 import { statusLabel } from '@/lib/status-labels';
 
 export const dynamic = 'force-dynamic';
@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 const OP_LABEL: Record<string, string> = { gte: '≥', lte: '≤', eq: '=', ne: '≠' };
 
 export default async function SegmentDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const account = await activeAccount();
   const { id } = await params;
   const segment = await api.segment(id);
   if (!segment) {
@@ -39,7 +40,7 @@ export default async function SegmentDetailPage({ params }: { params: Promise<{ 
         </div>
         <div className="flex items-center gap-2">
           {segment.lastError ? <Badge tone="rejected">تعذّر الحساب</Badge> : segment.stale ? <Badge tone="pending">تحتاج حسابًا</Badge> : <Badge tone="approved">محسوبة</Badge>}
-          <SegmentActions account={DEMO_ACCOUNT_ID} segmentId={segment.id} />
+          <SegmentActions account={account.id} segmentId={segment.id} />
         </div>
       </div>
 

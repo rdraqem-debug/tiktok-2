@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EditRule, RuleForm } from '@/components/policy-rule-form';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +25,7 @@ const categoryLabel: Record<string, string> = {
 };
 
 export default async function PolicyPage() {
+  const account = await activeAccount();
   const [rules, issues] = await Promise.all([api.policyRules(), api.policyIssues()]);
   const blocked = (issues ?? []).filter((issue) => issue.severity === 'block');
 
@@ -59,7 +60,7 @@ export default async function PolicyPage() {
           </span>
         </CardHeader>
         <CardContent className="border-b border-[color:var(--color-line)] pb-3">
-          <RuleForm accountId={DEMO_ACCOUNT_ID} />
+          <RuleForm accountId={account.id} />
           <p className="mt-2 text-[11px] text-[color:var(--color-muted)]">
             كل إضافة أو تعديل يُسجَّل في سجل التدقيق باسم المستخدم، وأثره يظهر في الفحص التالي للإبداعات.
           </p>
@@ -96,7 +97,7 @@ export default async function PolicyPage() {
                   </td>
                   <td className="px-4 py-2">
                     <EditRule
-                      accountId={DEMO_ACCOUNT_ID}
+                      accountId={account.id}
                       rule={{
                         code: rule.code,
                         category: rule.category,

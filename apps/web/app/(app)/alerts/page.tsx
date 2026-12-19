@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ActionButton } from '@/components/actions';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +25,7 @@ const kindLabel: Record<string, string> = {
 };
 
 export default async function AlertsPage() {
+  const account = await activeAccount();
   const alerts = (await api.alerts()) ?? [];
   const open = alerts.filter((alert) => !alert.acknowledged);
 
@@ -63,7 +64,7 @@ export default async function AlertsPage() {
                 <td className="px-4 py-2">
                   <ActionButton
                     label="تأكيد الاطلاع"
-                    path={`/accounts/${DEMO_ACCOUNT_ID}/alerts/${alert.id}/acknowledge`}
+                    path={`/accounts/${account.id}/alerts/${alert.id}/acknowledge`}
                     body={{}}
                     variant="outline"
                   />

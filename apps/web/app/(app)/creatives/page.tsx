@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AssetUploadForm } from '@/components/asset-upload-form';
 import { CreativeDraftForm, EditCreative } from '@/components/creative-form';
 import { RunPolicyCheck } from '@/components/run-policy-check';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +23,7 @@ const policyLabel: Record<string, string> = {
 };
 
 export default async function CreativesPage() {
+  const account = await activeAccount();
   const [creativesRaw, campaigns, issues, assets] = await Promise.all([
     api.creatives(),
     api.campaigns(),
@@ -63,7 +64,7 @@ export default async function CreativesPage() {
               الصور والفيديو المحفوظة مع مقاساتها؛ الإعلان يختار منها بدل رفع الملف مرة أخرى
             </span>
           </div>
-          <AssetUploadForm accountId={DEMO_ACCOUNT_ID} />
+          <AssetUploadForm accountId={account.id} />
         </CardHeader>
         <CardContent>
           {(assets ?? []).length === 0 ? (
@@ -114,7 +115,7 @@ export default async function CreativesPage() {
         </CardHeader>
         <CardContent className="border-b border-[color:var(--color-line)] pb-3">
           <CreativeDraftForm
-            accountId={DEMO_ACCOUNT_ID}
+            accountId={account.id}
             campaigns={(campaigns ?? []).map((campaign) => ({ id: campaign.id, name: campaign.name }))}
           />
           <p className="mt-2 text-[11px] text-[color:var(--color-muted)]">
@@ -178,10 +179,10 @@ export default async function CreativesPage() {
                   </td>
                   <td className="px-4 py-2">
                     <span className="flex items-center gap-2">
-                      <RunPolicyCheck adId={creative.id} accountId={DEMO_ACCOUNT_ID} />
+                      <RunPolicyCheck adId={creative.id} accountId={account.id} />
                       {creative.isDraft ? (
                         <EditCreative
-                          accountId={DEMO_ACCOUNT_ID}
+                          accountId={account.id}
                           creative={{
                             id: creative.id,
                             name: creative.name,

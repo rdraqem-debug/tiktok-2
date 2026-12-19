@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { cache } from 'react';
 import type {
   InboxConversationRow,
   InboxThread,
@@ -55,12 +56,51 @@ import type {
  */
 const INTERNAL = process.env.API_INTERNAL_URL ?? 'http://localhost:3000';
 
-export const DEMO_ACCOUNT_ID = process.env.NEXT_PUBLIC_DEMO_ACCOUNT_ID ?? 'acct_ksa_demo';
+/**
+ * The account id is never a constant in this app.
+ *
+ * Every read goes through this resolver: the API picks the account of a live
+ * platform connection, or the fallback account when none is connected, and says
+ * which it was. ACTIVE_ACCOUNT is only a marker the api helpers swap for the
+ * resolved id, so no call site has to know the id and no screen can pin itself
+ * to the demo account.
+ */
+export const ACTIVE_ACCOUNT = '@active';
+
+export interface ActiveAccount {
+  id: string;
+  name: string;
+  source: 'connection' | 'fallback' | 'none';
+  platform: string | null;
+  connectionStatus: string | null;
+  message: string;
+}
+
+export const activeAccount = cache(async (): Promise<ActiveAccount> => {
+  const found = await getJson<ActiveAccount>('/accounts/active');
+  return (
+    found ?? {
+      id: '',
+      name: '',
+      source: 'none',
+      platform: null,
+      connectionStatus: null,
+      message: 'تعذّر تحديد الحساب النشط من الخادم.',
+    }
+  );
+});
+
+async function resolvePath(path: string): Promise<string> {
+  if (!path.includes(`/accounts/${ACTIVE_ACCOUNT}`)) return path;
+  const account = await activeAccount();
+  if (!account.id) return path;
+  return path.replace(`/accounts/${ACTIVE_ACCOUNT}`, `/accounts/${account.id}`);
+}
 
 async function getJson<T>(path: string): Promise<T | null> {
   try {
     const cookieHeader = (await cookies()).toString();
-    const response = await fetch(`${INTERNAL}${path}`, {
+    const response = await fetch(`${INTERNAL}${await resolvePath(path)}`, {
       headers: { cookie: cookieHeader, accept: 'application/json' },
       cache: 'no-store',
     });
@@ -81,7 +121,7 @@ async function getJson<T>(path: string): Promise<T | null> {
 export async function sessionStatus(): Promise<'ok' | 'expired' | 'unknown'> {
   try {
     const cookieHeader = (await cookies()).toString();
-    const response = await fetch(`${INTERNAL}/accounts/${DEMO_ACCOUNT_ID}/provenance`, {
+    const response = await fetch(`${INTERNAL}/accounts/${(await activeAccount()).id}/provenance`, {
       headers: { cookie: cookieHeader, accept: 'application/json' },
       cache: 'no-store',
     });
@@ -93,7 +133,7 @@ export async function sessionStatus(): Promise<'ok' | 'expired' | 'unknown'> {
 }
 
 export const api = {
-  inbox: (account = DEMO_ACCOUNT_ID, filters: { state?: string; assignee?: string; q?: string } = {}) => {
+  inbox: (account = ACTIVE_ACCOUNT, filters: { state?: string; assignee?: string; q?: string } = {}) => {
     const params = new URLSearchParams();
     if (filters.state) params.set('state', filters.state);
     if (filters.assignee) params.set('assignee', filters.assignee);
@@ -101,32 +141,32 @@ export const api = {
     const suffix = params.toString() ? `?${params.toString()}` : '';
     return getJson<InboxConversationRow[]>(`/accounts/${account}/inbox${suffix}`);
   },
-  inboxThread: (handle: string, account = DEMO_ACCOUNT_ID) =>
+  inboxThread: (handle: string, account = ACTIVE_ACCOUNT) =>
     getJson<InboxThread>(`/accounts/${account}/inbox/conversations/${encodeURIComponent(handle)}`),
 
-  provenance: (account = DEMO_ACCOUNT_ID) => getJson<Provenance>(`/accounts/${account}/provenance`),
-  overview: (account = DEMO_ACCOUNT_ID) => getJson<Overview>(`/accounts/${account}/overview`),
-  campaigns: (account = DEMO_ACCOUNT_ID) => getJson<CampaignRow[]>(`/accounts/${account}/campaigns`),
-  campaign: (id: string, account = DEMO_ACCOUNT_ID) =>
+  provenance: (account = ACTIVE_ACCOUNT) => getJson<Provenance>(`/accounts/${account}/provenance`),
+  overview: (account = ACTIVE_ACCOUNT) => getJson<Overview>(`/accounts/${account}/overview`),
+  campaigns: (account = ACTIVE_ACCOUNT) => getJson<CampaignRow[]>(`/accounts/${account}/campaigns`),
+  campaign: (id: string, account = ACTIVE_ACCOUNT) =>
     getJson<CampaignDetail>(`/accounts/${account}/campaigns/${id}`),
-  audiences: (account = DEMO_ACCOUNT_ID, includeArchived = false) =>
+  audiences: (account = ACTIVE_ACCOUNT, includeArchived = false) =>
     getJson<Audience[]>(`/accounts/${account}/audiences${includeArchived ? '?includeArchived=true' : ''}`),
-  coupons: (account = DEMO_ACCOUNT_ID) => getJson<CouponRow[]>(`/accounts/${account}/coupons`),
-  bookings: (account = DEMO_ACCOUNT_ID, includeArchived = false) =>
+  coupons: (account = ACTIVE_ACCOUNT) => getJson<CouponRow[]>(`/accounts/${account}/coupons`),
+  bookings: (account = ACTIVE_ACCOUNT, includeArchived = false) =>
     getJson<BookingRow[]>(
       `/accounts/${account}/bookings?limit=50${includeArchived ? '&includeArchived=true' : ''}`,
     ),
-  email: (account = DEMO_ACCOUNT_ID) => getJson<EmailRow[]>(`/accounts/${account}/email`),
-  wallet: (account = DEMO_ACCOUNT_ID) => getJson<WalletView>(`/accounts/${account}/wallet`),
-  alerts: (account = DEMO_ACCOUNT_ID) => getJson<AlertRow[]>(`/accounts/${account}/alerts`),
-  grants: (account = DEMO_ACCOUNT_ID) => getJson<GrantRow[]>(`/accounts/${account}/grants`),
-  rules: (account = DEMO_ACCOUNT_ID) => getJson<RuleRow[]>(`/accounts/${account}/rules`),
-  changeRequests: (account = DEMO_ACCOUNT_ID, status?: string) =>
+  email: (account = ACTIVE_ACCOUNT) => getJson<EmailRow[]>(`/accounts/${account}/email`),
+  wallet: (account = ACTIVE_ACCOUNT) => getJson<WalletView>(`/accounts/${account}/wallet`),
+  alerts: (account = ACTIVE_ACCOUNT) => getJson<AlertRow[]>(`/accounts/${account}/alerts`),
+  grants: (account = ACTIVE_ACCOUNT) => getJson<GrantRow[]>(`/accounts/${account}/grants`),
+  rules: (account = ACTIVE_ACCOUNT) => getJson<RuleRow[]>(`/accounts/${account}/rules`),
+  changeRequests: (account = ACTIVE_ACCOUNT, status?: string) =>
     getJson<ChangeRequest[]>(`/accounts/${account}/change-requests${status ? `?status=${status}` : ''}`),
-  audit: (account = DEMO_ACCOUNT_ID) => getJson<AuditRow[]>(`/accounts/${account}/audit?limit=50`),
-  report: (account = DEMO_ACCOUNT_ID) => getJson<ReportDay[]>(`/accounts/${account}/report`),  analytics: (
+  audit: (account = ACTIVE_ACCOUNT) => getJson<AuditRow[]>(`/accounts/${account}/audit?limit=50`),
+  report: (account = ACTIVE_ACCOUNT) => getJson<ReportDay[]>(`/accounts/${account}/report`),  analytics: (
     params: { from?: string; to?: string; level?: string; sort?: string; dir?: string; metric?: string },
-    account = DEMO_ACCOUNT_ID,
+    account = ACTIVE_ACCOUNT,
   ) => {
     const search = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) {
@@ -135,17 +175,17 @@ export const api = {
     const query = search.toString();
     return getJson<AnalyticsModel>(`/accounts/${account}/analytics${query ? `?${query}` : ''}`);
   },
-  creatives: (account = DEMO_ACCOUNT_ID) => getJson<CreativeRow[]>(`/accounts/${account}/creatives`),
-  creativeAssets: (account = DEMO_ACCOUNT_ID) =>
+  creatives: (account = ACTIVE_ACCOUNT) => getJson<CreativeRow[]>(`/accounts/${account}/creatives`),
+  creativeAssets: (account = ACTIVE_ACCOUNT) =>
     getJson<CreativeAsset[]>(`/accounts/${account}/creative-assets`),
-  policyRules: (account = DEMO_ACCOUNT_ID) => getJson<PolicyRule[]>(`/accounts/${account}/policy-rules`),
-  policyIssues: (account = DEMO_ACCOUNT_ID) => getJson<PolicyIssue[]>(`/accounts/${account}/policy-issues`),
-  agents: (account = DEMO_ACCOUNT_ID) => getJson<AgentRow[]>(`/accounts/${account}/agents`),
-  agentModels: (account = DEMO_ACCOUNT_ID) => getJson<AgentModels>(`/accounts/${account}/agents/models`),
-  trackingSites: (account = DEMO_ACCOUNT_ID) => getJson<TrackSite[]>(`/accounts/${account}/tracking/sites`),
+  policyRules: (account = ACTIVE_ACCOUNT) => getJson<PolicyRule[]>(`/accounts/${account}/policy-rules`),
+  policyIssues: (account = ACTIVE_ACCOUNT) => getJson<PolicyIssue[]>(`/accounts/${account}/policy-issues`),
+  agents: (account = ACTIVE_ACCOUNT) => getJson<AgentRow[]>(`/accounts/${account}/agents`),
+  agentModels: (account = ACTIVE_ACCOUNT) => getJson<AgentModels>(`/accounts/${account}/agents/models`),
+  trackingSites: (account = ACTIVE_ACCOUNT) => getJson<TrackSite[]>(`/accounts/${account}/tracking/sites`),
   trackingEvents: (
     filters: { matched?: 'yes' | 'no'; eventName?: string; limit?: number } = {},
-    account = DEMO_ACCOUNT_ID,
+    account = ACTIVE_ACCOUNT,
   ) => {
     const params = new URLSearchParams();
     if (filters.matched) params.set('matched', filters.matched);
@@ -154,52 +194,52 @@ export const api = {
     const suffix = params.toString() ? `?${params.toString()}` : '';
     return getJson<TrackEvent[]>(`/accounts/${account}/tracking/events${suffix}`);
   },
-  journeys: (account = DEMO_ACCOUNT_ID) => getJson<JourneyRow[]>(`/accounts/${account}/journeys`),
-  journey: (id: string, account = DEMO_ACCOUNT_ID) => getJson<JourneyDetail>(`/accounts/${account}/journeys/${id}`),
-  messageCampaigns: (account = DEMO_ACCOUNT_ID) =>
+  journeys: (account = ACTIVE_ACCOUNT) => getJson<JourneyRow[]>(`/accounts/${account}/journeys`),
+  journey: (id: string, account = ACTIVE_ACCOUNT) => getJson<JourneyDetail>(`/accounts/${account}/journeys/${id}`),
+  messageCampaigns: (account = ACTIVE_ACCOUNT) =>
     getJson<MessageCampaignRow[]>(`/accounts/${account}/messages/campaigns`),
-  messageCampaign: (id: string, account = DEMO_ACCOUNT_ID) =>
+  messageCampaign: (id: string, account = ACTIVE_ACCOUNT) =>
     getJson<MessageCampaignDetail>(`/accounts/${account}/messages/campaigns/${id}`),
-  templates: (filters: { channel?: string; status?: string } = {}, account = DEMO_ACCOUNT_ID) => {
+  templates: (filters: { channel?: string; status?: string } = {}, account = ACTIVE_ACCOUNT) => {
     const params = new URLSearchParams();
     if (filters.channel) params.set('channel', filters.channel);
     if (filters.status) params.set('status', filters.status);
     const suffix = params.toString() ? `?${params.toString()}` : '';
     return getJson<TemplateRow[]>(`/accounts/${account}/templates${suffix}`);
   },
-  template: (id: string, account = DEMO_ACCOUNT_ID) => getJson<TemplateDetail>(`/accounts/${account}/templates/${id}`),
-  emailCampaigns: (account = DEMO_ACCOUNT_ID) => getJson<EmailCampaignRow[]>(`/accounts/${account}/email/campaigns`),
-  emailCampaign: (id: string, account = DEMO_ACCOUNT_ID) =>
+  template: (id: string, account = ACTIVE_ACCOUNT) => getJson<TemplateDetail>(`/accounts/${account}/templates/${id}`),
+  emailCampaigns: (account = ACTIVE_ACCOUNT) => getJson<EmailCampaignRow[]>(`/accounts/${account}/email/campaigns`),
+  emailCampaign: (id: string, account = ACTIVE_ACCOUNT) =>
     getJson<EmailCampaignDetail>(`/accounts/${account}/email/campaigns/${id}`),
-  smsCampaigns: (account = DEMO_ACCOUNT_ID) => getJson<EmailCampaignRow[]>(`/accounts/${account}/sms/campaigns`),
-  smsCampaign: (id: string, account = DEMO_ACCOUNT_ID) =>
+  smsCampaigns: (account = ACTIVE_ACCOUNT) => getJson<EmailCampaignRow[]>(`/accounts/${account}/sms/campaigns`),
+  smsCampaign: (id: string, account = ACTIVE_ACCOUNT) =>
     getJson<EmailCampaignDetail>(`/accounts/${account}/sms/campaigns/${id}`),
-  importBatches: (channel: 'email' | 'sms', account = DEMO_ACCOUNT_ID) =>
+  importBatches: (channel: 'email' | 'sms', account = ACTIVE_ACCOUNT) =>
     getJson<Array<{ id: string; channel: string; attestedBy: string; attestedAt: string; wouldCreate: number; created: number; duplicates: number; invalid: number; skippedOptOut: number }>>(
       `/accounts/${account}/addresses/import/batches?channel=${channel}`,
     ),
-  contactAddresses: (channel: 'email' | 'sms', account = DEMO_ACCOUNT_ID) =>
+  contactAddresses: (channel: 'email' | 'sms', account = ACTIVE_ACCOUNT) =>
     getJson<ContactAddressRow[]>(`/accounts/${account}/addresses?channel=${channel}`),
-  segments: (account = DEMO_ACCOUNT_ID) => getJson<SegmentRow[]>(`/accounts/${account}/segments`),
-  segment: (id: string, account = DEMO_ACCOUNT_ID) => getJson<SegmentRow>(`/accounts/${account}/segments/${id}`),
-  segmentFields: (account = DEMO_ACCOUNT_ID) =>
+  segments: (account = ACTIVE_ACCOUNT) => getJson<SegmentRow[]>(`/accounts/${account}/segments`),
+  segment: (id: string, account = ACTIVE_ACCOUNT) => getJson<SegmentRow>(`/accounts/${account}/segments/${id}`),
+  segmentFields: (account = ACTIVE_ACCOUNT) =>
     getJson<{ fields: Array<{ field: string; label: string; ops: string[] }> }>(`/accounts/${account}/segments/fields`),
-  segmentMembers: (id: string, account = DEMO_ACCOUNT_ID) =>
+  segmentMembers: (id: string, account = ACTIVE_ACCOUNT) =>
     getJson<SegmentMemberRow[]>(`/accounts/${account}/segments/${id}/members`),
-  scoreRules: (account = DEMO_ACCOUNT_ID) => getJson<ScoreRuleRow[]>(`/accounts/${account}/scoring/rules`),
-  scorePanel: (contactKey: string, account = DEMO_ACCOUNT_ID) =>
+  scoreRules: (account = ACTIVE_ACCOUNT) => getJson<ScoreRuleRow[]>(`/accounts/${account}/scoring/rules`),
+  scorePanel: (contactKey: string, account = ACTIVE_ACCOUNT) =>
     getJson<ScorePanel>(`/accounts/${account}/scoring/contacts/${encodeURIComponent(contactKey)}`),
-  forms: (account = DEMO_ACCOUNT_ID) => getJson<FormRow[]>(`/accounts/${account}/forms`),
-  form: (id: string, account = DEMO_ACCOUNT_ID) => getJson<FormDetail>(`/accounts/${account}/forms/${id}`),
-  formSubmissions: (id: string, account = DEMO_ACCOUNT_ID) =>
+  forms: (account = ACTIVE_ACCOUNT) => getJson<FormRow[]>(`/accounts/${account}/forms`),
+  form: (id: string, account = ACTIVE_ACCOUNT) => getJson<FormDetail>(`/accounts/${account}/forms/${id}`),
+  formSubmissions: (id: string, account = ACTIVE_ACCOUNT) =>
     getJson<FormSubmissionRow[]>(`/accounts/${account}/forms/${id}/submissions`),
-  landingPages: (account = DEMO_ACCOUNT_ID) => getJson<LandingPageRow[]>(`/accounts/${account}/pages`),
-  emailAddresses: (account = DEMO_ACCOUNT_ID) => getJson<EmailAddressRow[]>(`/accounts/${account}/addresses/email`),
-  connections: (account = DEMO_ACCOUNT_ID) => getJson<ConnectionRow[]>(`/accounts/${account}/connections`),
-  connection: (platform: string, account = DEMO_ACCOUNT_ID) => getJson<ConnectionDetail>(`/accounts/${account}/connections/${platform}`),
-  audienceExports: (account = DEMO_ACCOUNT_ID) => getJson<AudienceExportRow[]>(`/accounts/${account}/audiences/exports`),
-  audienceExport: (id: string, account = DEMO_ACCOUNT_ID) => getJson<AudienceExportDetail>(`/accounts/${account}/audiences/exports/${id}`),
-  dashboard: (account = DEMO_ACCOUNT_ID) => getJson<DashboardView>(`/accounts/${account}/dashboard`),
+  landingPages: (account = ACTIVE_ACCOUNT) => getJson<LandingPageRow[]>(`/accounts/${account}/pages`),
+  emailAddresses: (account = ACTIVE_ACCOUNT) => getJson<EmailAddressRow[]>(`/accounts/${account}/addresses/email`),
+  connections: (account = ACTIVE_ACCOUNT) => getJson<ConnectionRow[]>(`/accounts/${account}/connections`),
+  connection: (platform: string, account = ACTIVE_ACCOUNT) => getJson<ConnectionDetail>(`/accounts/${account}/connections/${platform}`),
+  audienceExports: (account = ACTIVE_ACCOUNT) => getJson<AudienceExportRow[]>(`/accounts/${account}/audiences/exports`),
+  audienceExport: (id: string, account = ACTIVE_ACCOUNT) => getJson<AudienceExportDetail>(`/accounts/${account}/audiences/exports/${id}`),
+  dashboard: (account = ACTIVE_ACCOUNT) => getJson<DashboardView>(`/accounts/${account}/dashboard`),
   whatsappState: () => getJson<WhatsAppState>('/whatsapp/state'),
   whatsappMessages: (limit = 25) => getJson<WhatsAppMessageRow[]>(`/whatsapp/messages?limit=${limit}`),
   whatsappTemplates: () => getJson<WhatsAppTemplateRow[]>('/whatsapp/templates'),

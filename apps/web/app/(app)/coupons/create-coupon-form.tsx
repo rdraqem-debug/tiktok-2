@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ACCOUNT_ID } from './shared';
+import { useAccountId } from '@/components/account-provider';
 
 type Kind = 'percent' | 'fixed' | 'free_item';
 
@@ -15,6 +15,7 @@ const label = 'flex flex-col gap-1 text-[11px] text-[color:var(--color-muted)]';
  * one the API enforces too; nothing here is decorative.
  */
 export function CreateCouponForm() {
+  const accountId = useAccountId();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +50,7 @@ export function CreateCouponForm() {
         setError(null);
         setDone(null);
         try {
-          const response = await fetch(`/api/accounts/${ACCOUNT_ID}/coupons`, {
+          const response = await fetch(`/api/accounts/${accountId}/coupons`, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify(body),

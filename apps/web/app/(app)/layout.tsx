@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { AccountProvider } from '@/components/account-provider';
+import { activeAccount } from '@/lib/api';
 import { ProvenanceBanner } from '@/components/provenance-banner';
 import { SessionNotice } from '@/components/session-notice';
 import { SignOut } from '@/components/sign-out';
@@ -45,7 +47,8 @@ const NAV = [
   { href: '/settings/whatsapp', label: 'واتساب (Cloud API)' },
 ];
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const account = await activeAccount();
   return (
     <html lang="ar" dir="rtl">
       <body className="min-h-screen">
@@ -76,13 +79,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <span className="rounded-full bg-[color:var(--color-accent)] px-2 py-0.5 text-[11px] font-medium text-[color:var(--color-accent-ink)]">
                   تنفيذ تيك توك مقفول
                 </span>
-                <span className="text-[11px] text-[color:var(--color-muted)]">حساب تجريبي — السعودية</span>
+                <span className="text-[11px] text-[color:var(--color-muted)]">
+                  {account.name || 'مفيش حساب'}
+                  {' · '}
+                  {account.source === 'connection'
+                    ? `من اتصال «${account.platform}»`
+                    : account.source === 'fallback'
+                      ? 'مفيش اتصال — الحساب الافتراضي'
+                      : 'مفيش حساب'}
+                </span>
               </div>
               <SignOut />
             </header>
             <main className="min-w-0 flex-1 p-5">
             <SessionNotice />
-            <ProvenanceBanner />{children}</main>
+            <ProvenanceBanner />
+            <AccountProvider accountId={account.id}>{children}</AccountProvider></main>
           </div>
         </div>
       </body>

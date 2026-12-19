@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { JourneyForm } from '@/components/journey-form';
 import { JourneyControls } from '@/components/journey-controls';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 import { statusLabel } from '@/lib/status-labels';
 
 export const dynamic = 'force-dynamic';
@@ -26,6 +26,7 @@ function when(value: string | null): string {
 }
 
 export default async function JourneyPage({ params }: { params: Promise<{ id: string }> }) {
+  const account = await activeAccount();
   const { id } = await params;
   const journey = await api.journey(id);
   if (!journey) {
@@ -48,14 +49,14 @@ export default async function JourneyPage({ params }: { params: Promise<{ id: st
             {when(journey.createdAt)}
           </p>
         </div>
-        <JourneyControls accountId={DEMO_ACCOUNT_ID} journeyId={journey.id} status={journey.status} />
+        <JourneyControls accountId={account.id} journeyId={journey.id} status={journey.status} />
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>الخطوات ({journey.steps.length})</CardTitle>
           <JourneyForm
-            accountId={DEMO_ACCOUNT_ID}
+            accountId={account.id}
             journey={{
               id: journey.id,
               name: journey.name,

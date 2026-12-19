@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ACCOUNT_ID, REFUSAL_LABELS, type BookingView } from '../shared';
+import { useAccountId } from '@/components/account-provider';
+import { REFUSAL_LABELS, type BookingView } from '../shared';
 
 const field =
   'h-9 w-full rounded-[9px] border border-[color:var(--color-line)] bg-[color:var(--color-surface-2)] px-2 text-[12px]';
@@ -19,6 +20,7 @@ type RedeemResult =
  * because that reason is the whole point of the system.
  */
 export function RedeemPanel({ couponCode, bookings }: { couponCode: string; bookings: BookingView[] }) {
+  const accountId = useAccountId();
   const router = useRouter();
   const [selected, setSelected] = useState(bookings[0]?.id ?? '');
   const [busy, setBusy] = useState(false);
@@ -39,7 +41,7 @@ export function RedeemPanel({ couponCode, bookings }: { couponCode: string; book
           setBusy(true);
           setBookingError(null);
           try {
-            const response = await fetch(`/api/accounts/${ACCOUNT_ID}/bookings`, {
+            const response = await fetch(`/api/accounts/${accountId}/bookings`, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
               body: JSON.stringify({ reference, customerRef, market, subtotal }),
@@ -99,7 +101,7 @@ export function RedeemPanel({ couponCode, bookings }: { couponCode: string; book
           setBusy(true);
           setResult(null);
           try {
-            const response = await fetch(`/api/accounts/${ACCOUNT_ID}/redemptions`, {
+            const response = await fetch(`/api/accounts/${accountId}/redemptions`, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
               body: JSON.stringify({ code: couponCode, bookingId: selected }),

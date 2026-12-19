@@ -1,11 +1,12 @@
 import { DepositForm } from '@/components/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MetricChart } from '@/components/metric-chart';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
 export default async function WalletPage() {
+  const account = await activeAccount();
   const wallet = await api.wallet();
 
   if (!wallet) {
@@ -66,7 +67,7 @@ export default async function WalletPage() {
             <p className="text-[11px] text-[color:var(--color-muted)]">
               الشحن لا يخصم ولا يضيف رصيدًا فورًا: يُنشئ طلب تغيير، وبعد الموافقة يُكتب قيد في السجل.
             </p>
-            <DepositForm accountId={DEMO_ACCOUNT_ID} />
+            <DepositForm accountId={account.id} />
           </CardContent>
         </Card>
       </div>

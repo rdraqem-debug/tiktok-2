@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import { DEMO_ACCOUNT_ID } from '@/lib/api'
+import { activeAccount } from '@/lib/api'
 
 /**
  * The CRM rows, through the API — never straight from the database.
@@ -37,7 +37,8 @@ export interface CrmRead {
 
 const INTERNAL = process.env.API_INTERNAL_URL ?? 'http://localhost:3000'
 
-export async function readCrmContacts(account: string = DEMO_ACCOUNT_ID): Promise<CrmRead> {
+export async function readCrmContacts(account?: string): Promise<CrmRead> {
+  const accountId = account ?? (await activeAccount()).id;
   const readAt = new Date().toISOString()
   const empty: CrmRead = {
     configured: false,
@@ -52,7 +53,7 @@ export async function readCrmContacts(account: string = DEMO_ACCOUNT_ID): Promis
 
   try {
     const cookieHeader = (await cookies()).toString()
-    const response = await fetch(`${INTERNAL}/accounts/${account}/crm/contacts`, {
+    const response = await fetch(`${INTERNAL}/accounts/${accountId}/crm/contacts`, {
       headers: { cookie: cookieHeader, accept: 'application/json' },
       cache: 'no-store',
     })

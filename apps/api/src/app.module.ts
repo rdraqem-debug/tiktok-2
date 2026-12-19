@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 import { createLogger, loadConfig, PermissionEngine, type Env } from '@raqeem/shared';
 import { DrizzleGrantSource } from '@raqeem/db';
+import { ActiveAccountController } from './accounts/active-account.controller';
+import { ActiveAccountService } from './accounts/active-account.service';
 import { AgentsController } from './agents/agents.controller';
 import { AgentsService } from './agents/agents.service';
 import { CreativesController } from './creatives/creatives.controller';
@@ -81,6 +83,7 @@ import { WhatsappService } from './whatsapp/whatsapp.service';
 
 @Module({
   controllers: [
+    ActiveAccountController,
     JourneysController,
     MessageCampaignsController,
     SendController,
@@ -120,6 +123,7 @@ import { WhatsappService } from './whatsapp/whatsapp.service';
     TrackingController,
   ],
   providers: [
+    ActiveAccountService,
     JourneysService,
     JourneyTriggersService,
     JourneyScheduler,

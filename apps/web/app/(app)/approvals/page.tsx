@@ -2,7 +2,7 @@ import { ActionButton } from '@/components/actions';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 import type { ChangeRequestStatus } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -39,11 +39,12 @@ export default async function ApprovalsPage({
 }: {
   searchParams?: Promise<{ all?: string }>;
 }) {
+  const account = await activeAccount();
   // The queue is what still needs a decision. Everything else is history and
   // stays one click away instead of pushing the live requests down the page.
   const params = (await searchParams) ?? {};
   const showAll = params.all === '1';
-  const requests = (await api.changeRequests(DEMO_ACCOUNT_ID, showAll ? undefined : 'pending')) ?? [];
+  const requests = (await api.changeRequests(account.id, showAll ? undefined : 'pending')) ?? [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -98,14 +99,14 @@ export default async function ApprovalsPage({
                       <div className="flex gap-2">
                         <ActionButton
                           label="موافقة"
-                          path={`/accounts/${DEMO_ACCOUNT_ID}/change-requests/${request.id}/approve`}
+                          path={`/accounts/${account.id}/change-requests/${request.id}/approve`}
                           body={{ note: 'موافق من لوحة الموافقات' }}
                           confirmText="تأكيد الموافقة على الطلب؟"
                         />
                         <ActionButton
                           label="رفض"
                           variant="outline"
-                          path={`/accounts/${DEMO_ACCOUNT_ID}/change-requests/${request.id}/reject`}
+                          path={`/accounts/${account.id}/change-requests/${request.id}/reject`}
                           body={{ note: 'مرفوض من لوحة الموافقات' }}
                         />
                       </div>

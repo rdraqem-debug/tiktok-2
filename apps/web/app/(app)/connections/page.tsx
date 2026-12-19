@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConnectionActions } from '@/components/connection-actions';
-import { api, DEMO_ACCOUNT_ID } from '@/lib/api';
+import { api, activeAccount } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +26,7 @@ const LABEL: Record<string, string> = {
 };
 
 export default async function ConnectionsPage() {
+  const account = await activeAccount();
   const connections = (await api.connections()) ?? [];
   return (
     <div className="flex flex-col gap-4">
@@ -50,7 +51,7 @@ export default async function ConnectionsPage() {
               </p>
               {connection.message ? <p className="text-[11px]">{connection.message}</p> : null}
               <div className="flex items-center gap-2">
-                <ConnectionActions account={DEMO_ACCOUNT_ID} platform={connection.platform} status={connection.status} />
+                <ConnectionActions account={account.id} platform={connection.platform} status={connection.status} />
                 <a href={`/connections/${connection.platform}`} className="text-[11px] text-[color:var(--color-muted)]">التفاصيل</a>
               </div>
             </CardContent>

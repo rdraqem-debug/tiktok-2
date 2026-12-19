@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 import { SiteForm } from './site-form';
 
 export const dynamic = 'force-dynamic';
@@ -47,6 +47,7 @@ export default async function TrackingPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const account = await activeAccount();
   const params = await searchParams;
   const matchedParam = readParam(params.matched);
   const matched = matchedParam === 'yes' || matchedParam === 'no' ? matchedParam : undefined;
@@ -77,7 +78,7 @@ export default async function TrackingPage({
       <Card>
         <CardHeader>
           <CardTitle>مفاتيح المواقع ({sites?.length ?? 0})</CardTitle>
-          <SiteForm accountId={DEMO_ACCOUNT_ID} />
+          <SiteForm accountId={account.id} />
         </CardHeader>
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full min-w-[720px] text-right text-[12px]">

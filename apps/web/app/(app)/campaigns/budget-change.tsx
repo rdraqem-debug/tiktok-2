@@ -3,12 +3,12 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-
-const ACCOUNT_ID = process.env.NEXT_PUBLIC_DEMO_ACCOUNT_ID ?? 'acct_ksa_demo';
+import { useAccountId } from '@/components/account-provider';
 
 /** Requests a new daily budget for one campaign. It creates a change request, never a live edit. */
 export function BudgetChange({ campaignId, current }: { campaignId: string; current: number }) {
   const router = useRouter();
+  const accountId = useAccountId();
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState(String(current || ''));
   const [busy, setBusy] = useState(false);
@@ -35,7 +35,7 @@ export function BudgetChange({ campaignId, current }: { campaignId: string; curr
         setBusy(true);
         setError(null);
         try {
-          const response = await fetch(`/api/accounts/${ACCOUNT_ID}/campaigns/${campaignId}/budget`, {
+          const response = await fetch(`/api/accounts/${accountId}/campaigns/${campaignId}/budget`, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ amount: value, reason: `تعديل ميزانية الحملة إلى ${value}` }),

@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TemplateActions } from '@/components/template-actions';
 import { TemplateEditor } from '@/components/template-editor';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 import { statusLabel } from '@/lib/status-labels';
 
 export const dynamic = 'force-dynamic';
@@ -18,6 +18,7 @@ const STATUS: Record<string, { label: string; tone: 'approved' | 'pending' | 'ne
 const CHANNEL: Record<string, string> = { whatsapp: 'واتساب', email: 'بريد', sms: 'SMS' };
 
 export default async function TemplatePage({ params }: { params: Promise<{ id: string }> }) {
+  const account = await activeAccount();
   const { id } = await params;
   const template = await api.template(id);
   if (!template) {
@@ -60,7 +61,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
             <p className="text-[11px] text-[color:var(--color-danger)]">سبب الرفض: {template.rejectionReason}</p>
           ) : null}
           <TemplateActions
-            accountId={DEMO_ACCOUNT_ID}
+            accountId={account.id}
             templateId={template.id}
             status={template.status}
             createdBy={template.createdBy}
@@ -74,7 +75,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
           <CardTitle>المحتوى</CardTitle>
         </CardHeader>
         <CardContent>
-          <TemplateEditor accountId={DEMO_ACCOUNT_ID} template={template} />
+          <TemplateEditor accountId={account.id} template={template} />
         </CardContent>
       </Card>
 

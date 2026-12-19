@@ -1,7 +1,7 @@
 import { NeedsTikTok } from '@/components/provenance-banner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MetricChart } from '@/components/metric-chart';
-import { api, DEMO_ACCOUNT_ID } from '@/lib/api';
+import { api, activeAccount } from '@/lib/api';
 import type { AnalyticsComparisonEntry, AnalyticsModel } from '@/lib/types';
 import {
   currencySymbol,
@@ -114,6 +114,7 @@ export default async function AnalyticsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const account = await activeAccount();
   const params = await searchParams;
   const level = readParam(params.level, 'campaign');
   const metric = readParam(params.metric, 'spend');
@@ -157,7 +158,7 @@ export default async function AnalyticsPage({
     label: formatShortDay(point.day),
     value: readValue(point as unknown as Record<string, unknown>, trendColumn.key) ?? 0,
   }));
-  const exportBase = `/api/accounts/${DEMO_ACCOUNT_ID}/analytics/export`;
+  const exportBase = `/api/accounts/${account.id}/analytics/export`;
   const exportQuery = new URLSearchParams({
     from: current.from,
     to: current.to,

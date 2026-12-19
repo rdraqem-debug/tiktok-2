@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AddressConfirm } from '@/components/address-confirm';
-import { api, DEMO_ACCOUNT_ID } from '@/lib/api';
+import { api, activeAccount } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +12,7 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 export default async function AddressesPage() {
+  const account = await activeAccount();
   const addresses = (await api.emailAddresses()) ?? [];
   const verified = addresses.filter((row) => row.verified).length;
   return (
@@ -56,7 +57,7 @@ export default async function AddressesPage() {
                       {row.verified ? (SOURCE_LABEL[row.verifiedSource ?? ''] ?? row.verifiedSource ?? 'موثّق') : 'موافقة من نموذج — غير مؤكدة'}
                     </td>
                     <td className="px-4 py-2">
-                      <AddressConfirm account={DEMO_ACCOUNT_ID} address={row.address} verified={row.verified} />
+                      <AddressConfirm account={account.id} address={row.address} verified={row.verified} />
                     </td>
                   </tr>
                 ))}

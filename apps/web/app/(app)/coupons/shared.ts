@@ -1,6 +1,5 @@
 /** Values and words both the server pages and the client islands use. */
 
-export const ACCOUNT_ID = process.env.NEXT_PUBLIC_DEMO_ACCOUNT_ID ?? 'acct_ksa_demo';
 
 export interface CouponUsageView {
   redemptions: number;

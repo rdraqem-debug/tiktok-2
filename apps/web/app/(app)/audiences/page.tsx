@@ -4,7 +4,7 @@ import { ArchiveButton } from '@/components/archive-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AudienceEditor } from './audience-editor';
 import { AudienceForm } from './audience-form';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,11 +34,12 @@ export default async function AudiencesPage({
 }: {
   searchParams?: Promise<{ includeArchived?: string }>;
 }) {
+  const account = await activeAccount();
   // Next 16 hands searchParams over as a promise; reading it without awaiting
   // leaves the toggle stuck on "hide archived" forever.
   const params = (await searchParams) ?? {};
   const includeArchived = params.includeArchived === '1';
-  const audiences = (await api.audiences(DEMO_ACCOUNT_ID, includeArchived)) ?? [];
+  const audiences = (await api.audiences(account.id, includeArchived)) ?? [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -55,7 +56,7 @@ export default async function AudiencesPage({
             </Link>
           </span>
         </CardHeader>
-        <AudienceForm accountId={DEMO_ACCOUNT_ID} />
+        <AudienceForm accountId={account.id} />
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full min-w-[1040px] text-right text-[12px]">
             <thead className="text-[11px] text-[color:var(--color-muted)]">
@@ -108,7 +109,7 @@ export default async function AudiencesPage({
                     </td>
                     <td className="px-4 py-2">
                       <AudienceEditor
-                        accountId={DEMO_ACCOUNT_ID}
+                        accountId={account.id}
                         audienceId={audience.id}
                         name={audience.name}
                         excluded={audience.excluded ?? false}
@@ -117,7 +118,7 @@ export default async function AudiencesPage({
                     </td>
                     <td className="px-4 py-2">
                       <ArchiveButton
-                        path={`/api/accounts/${DEMO_ACCOUNT_ID}/audiences/${audience.id}`}
+                        path={`/api/accounts/${account.id}/audiences/${audience.id}`}
                         archived={Boolean(audience.archivedAt)}
                       />
                     </td>

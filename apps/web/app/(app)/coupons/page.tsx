@@ -6,7 +6,7 @@ import { BookingsPanel } from './bookings-panel';
 import { CreateCouponForm } from './create-coupon-form';
 import { loadCoupons } from './data';
 import { conditionsLabel, discountLabel } from './shared';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,10 +15,11 @@ export default async function CouponsPage({
 }: {
   searchParams?: Promise<{ includeArchived?: string }>;
 }) {
+  const account = await activeAccount();
   const params = (await searchParams) ?? {};
   const includeArchived = params.includeArchived === '1';
   const coupons = await loadCoupons(includeArchived);
-  const bookings = (await api.bookings(DEMO_ACCOUNT_ID, includeArchived)) ?? [];
+  const bookings = (await api.bookings(account.id, includeArchived)) ?? [];
   const active = coupons.filter((coupon) => coupon.status === 'active').length;
   const redemptions = coupons.reduce((total, coupon) => total + coupon.usage.redemptions, 0);
   const discount = coupons.reduce((total, coupon) => total + coupon.usage.discountTotal, 0);
@@ -53,7 +54,7 @@ export default async function CouponsPage({
         </CardContent>
       </Card>
 
-      <BookingsPanel accountId={DEMO_ACCOUNT_ID} bookings={bookings} />
+      <BookingsPanel accountId={account.id} bookings={bookings} />
 
       <Card>
         <CardHeader>
@@ -116,7 +117,7 @@ export default async function CouponsPage({
                         الاستخدام والسجل
                       </Link>
                       <ArchiveButton
-                        path={`/api/accounts/${DEMO_ACCOUNT_ID}/coupons/${coupon.id}`}
+                        path={`/api/accounts/${account.id}/coupons/${coupon.id}`}
                         archived={Boolean(coupon.archivedAt)}
                       />
                     </div>

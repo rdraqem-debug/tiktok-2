@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { ACCOUNT_ID } from './shared';
+import { activeAccount } from '@/lib/api';
 import type { BookingView, CouponEventView, CouponView, RedemptionView } from './shared';
 
 /**
@@ -24,17 +24,17 @@ async function getJson<T>(path: string): Promise<T | null> {
 
 export async function loadCoupons(includeArchived = false): Promise<CouponView[]> {
   const query = includeArchived ? '?includeArchived=true' : '';
-  return (await getJson<CouponView[]>(`/accounts/${ACCOUNT_ID}/coupon-usage${query}`)) ?? [];
+  return (await getJson<CouponView[]>(`/accounts/${(await activeAccount()).id}/coupon-usage${query}`)) ?? [];
 }
 
 export async function loadCoupon(
   couponId: string,
 ): Promise<{ coupon: CouponView; redemptions: RedemptionView[]; events: CouponEventView[] } | null> {
   return getJson<{ coupon: CouponView; redemptions: RedemptionView[]; events: CouponEventView[] }>(
-    `/accounts/${ACCOUNT_ID}/coupons/${couponId}`,
+    `/accounts/${(await activeAccount()).id}/coupons/${couponId}`,
   );
 }
 
 export async function loadBookings(): Promise<BookingView[]> {
-  return (await getJson<BookingView[]>(`/accounts/${ACCOUNT_ID}/bookings?limit=50`)) ?? [];
+  return (await getJson<BookingView[]>(`/accounts/${(await activeAccount()).id}/bookings?limit=50`)) ?? [];
 }

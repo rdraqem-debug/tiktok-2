@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { JourneyForm } from '@/components/journey-form';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +29,7 @@ function triggerText(trigger: Record<string, unknown>): string {
 }
 
 export default async function JourneysPage() {
+  const account = await activeAccount();
   const journeys = await api.journeys();
 
   return (
@@ -93,7 +94,7 @@ export default async function JourneysPage() {
           <CardTitle>رحلة جديدة</CardTitle>
         </CardHeader>
         <CardContent>
-          <JourneyForm accountId={DEMO_ACCOUNT_ID} />
+          <JourneyForm accountId={account.id} />
         </CardContent>
       </Card>
     </div>

@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ExportActions } from '@/components/export-actions';
-import { api, DEMO_ACCOUNT_ID } from '@/lib/api';
+import { api, activeAccount } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +14,7 @@ const EXPORT_STATUS_LABEL: Record<string, string> = {
 };
 
 export default async function ExportDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const account = await activeAccount();
   const { id } = await params;
   const row = await api.audienceExport(id);
   if (!row) return <p className="text-[12px]">التصدير غير موجود.</p>;
@@ -50,7 +51,7 @@ export default async function ExportDetailPage({ params }: { params: Promise<{ i
       <Card>
         <CardHeader><CardTitle>الإجراء</CardTitle></CardHeader>
         <CardContent>
-          <ExportActions account={DEMO_ACCOUNT_ID} exportId={row.id} status={row.status} />
+          <ExportActions account={account.id} exportId={row.id} status={row.status} />
         </CardContent>
       </Card>
 

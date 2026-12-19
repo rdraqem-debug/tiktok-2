@@ -1,10 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormBuilder } from '@/components/form-builder';
-import { DEMO_ACCOUNT_ID } from '@/lib/api';
+import { activeAccount } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
-export default function NewFormPage() {
+export default async function NewFormPage() {
+  const account = await activeAccount();
   return (
     <div className="flex flex-col gap-4">
       <div>
@@ -15,7 +16,7 @@ export default function NewFormPage() {
       </div>
       <Card>
         <CardHeader><CardTitle>التعريف</CardTitle></CardHeader>
-        <CardContent><FormBuilder account={DEMO_ACCOUNT_ID} /></CardContent>
+        <CardContent><FormBuilder account={account.id} /></CardContent>
       </Card>
     </div>
   );

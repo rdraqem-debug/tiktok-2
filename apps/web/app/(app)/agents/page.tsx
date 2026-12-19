@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DEMO_ACCOUNT_ID, api } from '@/lib/api';
+import { activeAccount, api } from '@/lib/api';
 import { AgentRunButton } from './run-button';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic';
  * gateway itself, so a missing key is visible here instead of only in a log.
  */
 export default async function AgentsPage() {
+  const account = await activeAccount();
   const agents = (await api.agents()) ?? [];
   const models = await api.agentModels();
 
@@ -78,7 +79,7 @@ export default async function AgentsPage() {
                     ${agent.spentTodayUsd.toFixed(4)}
                   </td>
                   <td className="px-4 py-2">
-                    <AgentRunButton accountId={DEMO_ACCOUNT_ID} employeeId={agent.id} />
+                    <AgentRunButton accountId={account.id} employeeId={agent.id} />
                   </td>
                 </tr>
               ))}
