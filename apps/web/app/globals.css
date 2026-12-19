@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+  --color-ink: #e6edf6;
+  --color-muted: #8b9bb4;
+  --color-bg: #07090c;
+  --color-surface: #11161e;
+  --color-surface-2: #161d27;
+  --color-line: #1e2733;
+  --color-accent: #25f4ee;
+  --color-accent-ink: #04201f;
+  --color-danger: #ff5d7a;
+  --color-warn: #ffc857;
+  --color-ok: #3ddc97;
+  --radius-card: 13px;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  font-size: 13px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}

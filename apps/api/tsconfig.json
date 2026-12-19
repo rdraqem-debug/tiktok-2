@@ -1,0 +1,47 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../../packages/shared"
+    },
+    {
+      "path": "../../packages/db"
+    },
+    {
+      "path": "../../packages/coupons"
+    },
+    {
+      "path": "../../packages/tiktok"
+    },
+    {
+      "path": "../../packages/rules"
+    },
+    {
+      "path": "../../packages/ai"
+    },
+    {
+      "path": "../../packages/agents"
+    },
+    {
+      "path": "../../packages/reporting"
+    },
+    {
+      "path": "../../packages/whatsapp"
+    },
+    {
+      "path": "../../packages/crm"
+    }
+  ]
+}

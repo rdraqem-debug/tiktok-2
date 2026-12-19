@@ -1,0 +1,30 @@
+{
+  "name": "@raqeem/db",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "drizzle"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx src/migrate.ts",
+    "check": "drizzle-kit check",
+    "studio": "drizzle-kit studio",
+    "seed": "tsx src/seed.ts"
+  },
+  "dependencies": {
+    "@raqeem/shared": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.3.0"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^12.2.3",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16"
+  }
+}

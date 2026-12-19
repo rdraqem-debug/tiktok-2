@@ -1,0 +1,35 @@
+{
+  "code": 0,
+  "message": "OK",
+  "request_id": "202612180930000102C4B2A6D0F1E2A3",
+  "data": {
+    "list": [
+      {
+        "campaign_id": "1790000000000000001",
+        "campaign_name": "Ramadan - KSA - Conversion",
+        "objective_type": "CONVERSIONS",
+        "operation_status": "ENABLE",
+        "budget_mode": "BUDGET_MODE_DAY",
+        "budget": 850.0,
+        "create_time": "2026-11-02 09:12:44",
+        "modify_time": "2026-12-16 18:03:10"
+      },
+      {
+        "campaign_id": "1790000000000000002",
+        "campaign_name": "UAE - Retargeting - Video views",
+        "objective_type": "VIDEO_VIEWS",
+        "operation_status": "DISABLE",
+        "budget_mode": "BUDGET_MODE_TOTAL",
+        "budget": 12000.0,
+        "create_time": "2026-10-19 11:40:02",
+        "modify_time": "2026-12-01 08:00:00"
+      }
+    ],
+    "page_info": {
+      "page": 1,
+      "page_size": 100,
+      "total_number": 2,
+      "total_page": 1
+    }
+  }
+}

@@ -1,0 +1,104 @@
+# The model layer, in its own compose project so it can be brought up, rebuilt
+# or stopped without touching the app stack (project `raqeem-tiktok`).
+#
+# It joins the app stack's network to reach the same Postgres and Redis, and it
+# publishes no host port: nothing here is reachable from outside the box.
+name: raqeem-ai
+
+services:
+  # The small model that answers "fast": classification, extraction, routing.
+  llama-small:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command:
+      - '-m'
+      - '/models/qwen2.5-1.5b-instruct-q4_k_m.gguf'
+      - '--host'
+      - '0.0.0.0'
+      - '--port'
+      - '8081'
+      - '-c'
+      - '4096'
+      - '-t'
+      - '2'
+      - '-np'
+      - '2'
+      - '--jinja'
+      - '--alias'
+      - 'raqeem-local-1.5b'
+    volumes:
+      - /opt/raqeem-tiktok/models:/models:ro
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:8081/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks:
+      - stack
+    restart: unless-stopped
+
+  # The 3B model: short answers, tool calls for the agent employees.
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command:
+      - '-m'
+      - '/models/qwen2.5-3b-instruct-q4_k_m.gguf'
+      - '--host'
+      - '0.0.0.0'
+      - '--port'
+      - '8080'
+      - '-c'
+      - '8192'
+      - '-t'
+      - '3'
+      - '-np'
+      - '1'
+      - '--jinja'
+      - '--alias'
+      - 'raqeem-local-3b'
+    volumes:
+      - /opt/raqeem-tiktok/models:/models:ro
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:8080/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks:
+      - stack
+    restart: unless-stopped
+
+  # Agent employees only: it consumes the agent-run queue and registers the
+  # schedules. The API, the TikTok sync and the approval executor keep running
+  # in their own project, untouched.
+  agent-worker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ['node', 'apps/worker/dist/agent-main.js']
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: info
+      DATABASE_URL: postgres://raqeem:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/raqeem_tiktok
+      REDIS_URL: redis://redis:6379
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN_FILE: /vault/keys/keys.json
+      AI_ROUTING: ${AI_ROUTING:-llamacpp}
+      AI_LOCAL_BASE_URL: http://llama:8080/v1
+      AI_LOCAL_SMALL_BASE_URL: http://llama-small:8081/v1
+      AI_BUDGET_USD_PER_DAY: ${AI_BUDGET_USD_PER_DAY:-0}
+      AI_TIMEOUT_MS: '120000'
+      AI_MAX_TOKENS: '700'
+    volumes:
+      - /root/vault-keys.json:/vault/keys/keys.json:ro
+    depends_on:
+      - llama
+      - llama-small
+    networks:
+      - stack
+    restart: unless-stopped
+
+networks:
+  stack:
+    external: true
+    name: raqeem-tiktok_default

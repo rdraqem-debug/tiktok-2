@@ -1,0 +1,37 @@
+{
+  "name": "raqeem-tiktok",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Raqeem - TikTok ads operations platform. Phase one is read-only.",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "stack": "pnpm install && pnpm services:up && pnpm build:server && pnpm db:migrate && pnpm dev",
+    "services:up": "docker compose -f infra/compose/docker-compose.yml up -d --wait",
+    "services:down": "docker compose -f infra/compose/docker-compose.yml down -v",
+    "dev": "pnpm --parallel --filter @raqeem/api --filter @raqeem/worker --filter @raqeem/web dev",
+    "build": "tsc -b && pnpm --filter @raqeem/web build",
+    "typecheck": "tsc -b --pretty",
+    "lint": "eslint .",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "db:generate": "pnpm --filter @raqeem/db generate",
+    "db:migrate": "pnpm --filter @raqeem/db migrate",
+    "db:check": "pnpm --filter @raqeem/db check",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "dependency-gate": "node scripts/dependency-gate.mjs",
+    "build:server": "tsc -b",
+    "db:seed": "pnpm --filter @raqeem/db seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.12",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

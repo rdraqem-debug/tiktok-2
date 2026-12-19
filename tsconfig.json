@@ -1,0 +1,41 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/shared"
+    },
+    {
+      "path": "./packages/db"
+    },
+    {
+      "path": "./packages/coupons"
+    },
+    {
+      "path": "./packages/whatsapp"
+    },
+    {
+      "path": "./packages/tiktok"
+    },
+    {
+      "path": "./packages/crm"
+    },
+    {
+      "path": "./packages/rules"
+    },
+    {
+      "path": "./packages/agents"
+    },
+    {
+      "path": "./packages/reporting"
+    },
+    {
+      "path": "./packages/ai"
+    },
+    {
+      "path": "./apps/api"
+    },
+    {
+      "path": "./apps/worker"
+    }
+  ]
+}

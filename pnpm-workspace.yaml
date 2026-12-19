@@ -1,0 +1,19 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm 12 asks which dependencies may run lifecycle scripts.
+# esbuild needs its binary; the rest are optional native extras we do not use.
+allowBuilds:
+  esbuild: true
+  cpu-features: false
+  msgpackr-extract: false
+  protobufjs: false
+  ssh2: false
+
+minimumReleaseAgeExclude:
+  - '@nestjs/common@12.7.3'
+  - '@nestjs/core@12.7.3'
+  - '@nestjs/platform-fastify@12.7.3'
+  - bullmq@6.7.16
+  - '@nestjs/testing@12.7.3'

@@ -1,0 +1,22 @@
+{
+  "name": "@raqeem/reporting",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "assets"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "pdfkit": "^0.15.1"
+  },
+  "devDependencies": {
+    "@types/pdfkit": "^0.13.9"
+  }
+}

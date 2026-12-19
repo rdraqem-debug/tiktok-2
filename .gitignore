@@ -1,0 +1,33 @@
+# dependencies and build output
+node_modules/
+.next/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# data and backups
+*.dump
+*.sql.gz
+*.bundle
+*.tar.gz
+*.log
+tmp/
+
+# model weights and other large binaries (not source)
+models/
+*.gguf
+*.bin
+*.safetensors
+*.onnx

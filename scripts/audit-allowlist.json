@@ -1,0 +1,4 @@
+{
+  "$comment": "Advisories we have reviewed and accepted, each with a reason and an expiry review date. Anything not listed here fails the gate.",
+  "allowed": []
+}

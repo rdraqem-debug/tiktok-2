@@ -1,0 +1,17 @@
+{
+  "code": 0,
+  "message": "OK",
+  "request_id": "202612180930000102C4B2A6D0F1E2A4",
+  "data": {
+    "list": [
+      {
+        "advertiser_id": "7000000000000000001",
+        "advertiser_name": "Raqeem Demo KSA",
+        "currency": "SAR",
+        "timezone": "Asia/Riyadh",
+        "status": "STATUS_ENABLE",
+        "role": "ADMIN"
+      }
+    ]
+  }
+}

@@ -1,0 +1,226 @@
+name: raqeem-tiktok
+
+services:
+  db:
+    image: timescale/timescaledb:2.32.3-pg17
+    environment:
+      POSTGRES_USER: raqeem
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: raqeem_tiktok
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U raqeem -d raqeem_tiktok']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4.12-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - redisdata:/data
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    command: ['start', '--import-realm', '--http-relative-path=/auth', '--db=postgres', '--health-enabled=true']
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME: https://tiktok.rdraqeem.com/auth
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: 'true'
+      KC_HEALTH_ENABLED: 'true'
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: raqeem
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_DB_SCHEMA: public
+    volumes:
+      - ../infra/compose/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+    ports:
+      - '127.0.0.1:3203:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  vault:
+    image: hashicorp/vault:2.2.2
+    # The image entrypoint re-executes a bare server command; call vault directly
+    # so exactly one server process owns the listener.
+    entrypoint: ['vault']
+    command: ['server', '-config=/vault/config/vault.hcl']
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+    cap_add:
+      - IPC_LOCK
+    volumes:
+      - vaultdata:/vault/file
+      - ./vault/vault.hcl:/vault/config/vault.hcl:ro
+    ports:
+      - '127.0.0.1:3204:8200'
+    restart: unless-stopped
+
+  # Vault starts sealed after every restart. This sidecar unseals it with the key
+  # kept in /root/vault-keys.json (mode 600) on the host. Interim custody: replace
+  # with auto-unseal on a cloud KMS when there is a second server.
+  vault-unseal:
+    image: hashicorp/vault:2.2.2
+    # The unseal key file is root-only on the host, so the sidecar runs as root.
+    user: root
+    depends_on:
+      - vault
+    environment:
+      VAULT_ADDR: http://vault:8200
+    volumes:
+      - /root/vault-keys.json:/vault/keys/keys.json:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        KEY=$$(sed -n 's/.*"unseal_keys_b64": *\[ *"\([^"]*\)".*/\1/p' /vault/keys/keys.json)
+        while true; do
+          if vault status >/dev/null 2>&1; then
+            sleep 10
+          else
+            vault operator unseal "$$KEY" >/dev/null 2>&1 || true
+            sleep 5
+          fi
+        done
+    restart: unless-stopped
+
+  vault-init:
+    image: hashicorp/vault:2.2.2
+    user: root
+    depends_on:
+      - vault
+    environment:
+      VAULT_ADDR: http://vault:8200
+      DATABASE_URL: postgres://raqeem:${POSTGRES_PASSWORD}@db:5432/raqeem_tiktok
+      SESSION_SECRET: ${SESSION_SECRET}
+    volumes:
+      - /root/vault-keys.json:/vault/keys/keys.json:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        export VAULT_TOKEN=$$(sed -n 's/.*"root_token": *"\([^"]*\)".*/\1/p' /vault/keys/keys.json)
+        until vault status >/dev/null 2>&1; do sleep 2; done
+        vault secrets enable transit 2>/dev/null || true
+        vault write -f transit/keys/raqeem-ad-accounts 2>/dev/null || true
+        vault kv put secret/raqeem DATABASE_URL="$$DATABASE_URL" SESSION_SECRET="$$SESSION_SECRET" >/dev/null
+        echo "vault ready: transit key + secret/raqeem written"
+    restart: 'no'
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ['node', 'apps/api/dist/main.js']
+    environment:
+      NODE_ENV: production
+      AUTH_MODE: keycloak
+      LOG_LEVEL: info
+      API_PORT: '3000'
+      REDIS_URL: redis://redis:6379
+      KEYCLOAK_ISSUER: https://tiktok.rdraqeem.com/auth/realms/raqeem
+      KEYCLOAK_CLIENT_ID: raqeem-api
+      KEYCLOAK_TOKEN_URL: http://keycloak:8080/auth/realms/raqeem/protocol/openid-connect/token
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/auth/realms/raqeem/protocol/openid-connect/certs
+      # Read-only CRM window: the API is the only door to these rows, and the
+      # phone numbers stay masked unless the caller holds crm.pii.read.
+      CRM_DATABASE_URL: ${CRM_DATABASE_URL:-}
+      PHASE_ONE_READ_ONLY: 'true'
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN_FILE: /vault/keys/keys.json
+      VAULT_TRANSIT_KEY: raqeem-ad-accounts
+      # Official WhatsApp Cloud API connector (packages/whatsapp). Empty values
+      # are treated as missing, and the settings page names each one.
+      WHATSAPP_MODE: ${WHATSAPP_MODE:-sandbox}
+      WHATSAPP_API_VERSION: ${WHATSAPP_API_VERSION:-v21.0}
+      WHATSAPP_GRAPH_BASE_URL: ${WHATSAPP_GRAPH_BASE_URL:-https://graph.facebook.com}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_BUSINESS_ACCOUNT_ID: ${WHATSAPP_BUSINESS_ACCOUNT_ID:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+      WHATSAPP_RELAY_TOKEN: ${WHATSAPP_RELAY_TOKEN:-}
+      WHATSAPP_TEST_RECIPIENTS: ${WHATSAPP_TEST_RECIPIENTS:-}
+      # The inbound message is written to the CRM outbox and drained at once, so
+      # a customer's message shows up in their conversation without waiting for
+      # the web cron tick.
+      CRM_BASE_URL: ${CRM_BASE_URL:-https://crm.rdraqeem.com}
+      CRM_SERVICE_TOKEN: ${CRM_SERVICE_TOKEN}
+      CRM_HMAC_SECRET: ${CRM_HMAC_SECRET}
+      CRM_MAX_ATTEMPTS: ${CRM_MAX_ATTEMPTS:-6}
+      CRM_BATCH_SIZE: ${CRM_BATCH_SIZE:-20}
+      # The public host a form or landing page is served from: an empty origin
+      # allowlist on a form means this host, so a form refuses nothing it owns.
+      MESSAGING_PUBLIC_URL: ${MESSAGING_PUBLIC_URL:-}
+    volumes:
+      - /root/vault-keys.json:/vault/keys/keys.json:ro
+    ports:
+      - '127.0.0.1:3202:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ['node', 'apps/worker/dist/main.js']
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: info
+      REDIS_URL: redis://redis:6379
+      PHASE_ONE_READ_ONLY: 'true'
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN_FILE: /vault/keys/keys.json
+      VAULT_TRANSIT_KEY: raqeem-ad-accounts
+    volumes:
+      - /root/vault-keys.json:/vault/keys/keys.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ['pnpm', '--filter', '@raqeem/web', 'start']
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: http://api:3000
+      # CRM connector: the outbox lives in this database (packages/crm), and the
+      # settings page plus the cron drain run in this process.
+      DATABASE_URL: postgres://raqeem:${POSTGRES_PASSWORD}@db:5432/raqeem_tiktok
+      # The settings page verifies the session cookie the API issues (HS256).
+      SESSION_SECRET: ${SESSION_SECRET}
+      CRM_BASE_URL: ${CRM_BASE_URL:-https://crm.rdraqeem.com}
+      CRM_SERVICE_TOKEN: ${CRM_SERVICE_TOKEN}
+      CRM_HMAC_SECRET: ${CRM_HMAC_SECRET}
+      CRM_DRAIN_TOKEN: ${CRM_DRAIN_TOKEN}
+      CRM_INTAKE_TOKEN: ${CRM_INTAKE_TOKEN}
+      CRM_MAX_ATTEMPTS: ${CRM_MAX_ATTEMPTS:-6}
+      CRM_BATCH_SIZE: ${CRM_BATCH_SIZE:-20}
+    ports:
+      - '127.0.0.1:3201:3001'
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  dbdata:
+  redisdata:
+  vaultdata:

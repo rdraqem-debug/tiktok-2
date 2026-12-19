@@ -1,0 +1,110 @@
+{
+  "realm": "raqeem",
+  "enabled": true,
+  "displayName": "Raqeem",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 43200,
+  "clients": [
+    {
+      "clientId": "raqeem-api",
+      "name": "Raqeem API",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:3001/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3001"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "raqeem-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "raqeem-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "profile",
+        "email",
+        "roles"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "analyst",
+        "description": "Reads reports and campaigns"
+      },
+      {
+        "name": "operator",
+        "description": "Creates change requests"
+      },
+      {
+        "name": "approver",
+        "description": "Approves or rejects change requests"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "demo",
+      "enabled": true,
+      "email": "demo@raqeem.sa",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Owner",
+      "realmRoles": [
+        "analyst",
+        "operator",
+        "approver"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Raqeem2026",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "ops",
+      "enabled": true,
+      "email": "ops@raqeem.sa",
+      "emailVerified": true,
+      "firstName": "Ops",
+      "lastName": "Team",
+      "realmRoles": [
+        "analyst",
+        "operator"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Ops2026",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

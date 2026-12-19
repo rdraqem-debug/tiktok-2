@@ -1,0 +1,94 @@
+import { Module } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, Reflector } from '@nestjs/core';
+import { createLogger, loadConfig, PermissionEngine, type Env } from '@raqeem/shared';
+import { DrizzleGrantSource } from '@raqeem/db';
+import { AgentsController } from './agents/agents.controller';
+import { AgentsService } from './agents/agents.service';
+import { CreativesController } from './creatives/creatives.controller';
+import { CreativesService } from './creatives/creatives.service';
+import { AudiencesController } from './audiences/audiences.controller';
+import { AudiencesService } from './audiences/audiences.service';
+import { AuditController } from './audit/audit.controller';
+import { AuditService } from './audit/audit.service';
+import { IdentityService } from './authz/identity.service';
+import { GrantsController } from './authz/grants.controller';
+import { PermissionGuard } from './authz/permission.guard';
+import { ChangeRequestsController } from './change-requests/change-requests.controller';
+import { ApprovalQueueService } from './change-requests/approval-queue.service';
+import { ChangeRequestsService } from './change-requests/change-requests.service';
+import { AllExceptionsFilter } from './common/errors';
+import { LoggingInterceptor } from './common/logging.interceptor';
+import { APP_CONFIG, DB, LOGGER, PERMISSIONS } from './common/tokens';
+import { CouponsController } from './coupons/coupons.controller';
+import { CouponsService } from './coupons/coupons.service';
+import { DatabaseService } from './db.service';
+import { AuthController } from './auth/auth.controller';
+import { HealthController } from './health/health.controller';
+import { ImportController } from './import/import.controller';
+import { ImportService } from './import/import.service';
+import { InternalActionsService } from './internal-actions/internal-actions.service';
+import { ReportingController } from './reporting/reporting.controller';
+import { ReportingService } from './reporting/reporting.service';
+import { AnalyticsService } from './reporting/analytics.service';
+import { TikTokController } from './tiktok/tiktok.controller';
+import { TikTokService } from './tiktok/tiktok.service';
+import { TokenVaultService } from './vault/token-vault.service';
+import { RawBodyCapture } from './whatsapp/raw-body';
+import { WhatsappController } from './whatsapp/whatsapp.controller';
+import { WhatsappService } from './whatsapp/whatsapp.service';
+
+@Module({
+  controllers: [
+    HealthController,
+    AuthController,
+    ChangeRequestsController,
+    AudiencesController,
+    AuditController,
+    TikTokController,
+    ReportingController,
+    AgentsController,
+    CouponsController,
+    ImportController,
+    CreativesController,
+    GrantsController,
+    WhatsappController,
+  ],
+  providers: [
+    { provide: APP_CONFIG, useFactory: (): Env => loadConfig() },
+    {
+      provide: LOGGER,
+      useFactory: (config: Env) =>
+        createLogger({ service: 'raqeem-api', level: config.LOG_LEVEL, pretty: config.NODE_ENV === 'development' }),
+      inject: [APP_CONFIG],
+    },
+    DatabaseService,
+    { provide: DB, useFactory: (service: DatabaseService) => service.db, inject: [DatabaseService] },
+    {
+      provide: PERMISSIONS,
+      useFactory: (database: DatabaseService) => new PermissionEngine(new DrizzleGrantSource(database.db)),
+      inject: [DatabaseService],
+    },
+    IdentityService,
+    AudiencesService,
+    AuditService,
+    InternalActionsService,
+    ReportingService,
+    AnalyticsService,
+    ApprovalQueueService,
+    ChangeRequestsService,
+    TokenVaultService,
+    TikTokService,
+    AgentsService,
+    CouponsService,
+    ImportService,
+    CreativesService,
+    WhatsappService,
+    RawBodyCapture,
+    Reflector,
+    { provide: APP_GUARD, useClass: PermissionGuard },
+    { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
+    // Registered as a provider so the filter applies in tests and in the app.
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+  ],
+})
+export class AppModule {}

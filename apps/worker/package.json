@@ -1,0 +1,27 @@
+{
+  "name": "@raqeem/worker",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@raqeem/agents": "workspace:*",
+    "@raqeem/ai": "workspace:*",
+    "@raqeem/db": "workspace:*",
+    "@raqeem/rules": "workspace:*",
+    "@raqeem/shared": "workspace:*",
+    "@raqeem/tiktok": "workspace:*",
+    "bullmq": "^6.7.16",
+    "drizzle-orm": "^0.45.4",
+    "ioredis": "^6.2.0",
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

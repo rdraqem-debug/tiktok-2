@@ -1,0 +1,21 @@
+{
+  "name": "@raqeem/shared",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/instrumentation-http": "^0.303.0",
+    "@opentelemetry/sdk-node": "^0.303.0",
+    "casbin": "^5.51.1",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  }
+}
