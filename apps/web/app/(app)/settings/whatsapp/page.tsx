@@ -255,7 +255,7 @@ export default async function WhatsAppSettingsPage() {
                   <td className="px-4 py-2 text-[11px] text-[color:var(--color-muted)]">{template.category || '—'}</td>
                   <td className="px-4 py-2">
                     <Badge tone={String(template.status).toUpperCase() === 'APPROVED' ? 'approved' : 'rejected'}>
-                      {template.status}
+                      {statusLabel(template.status)}
                     </Badge>
                     {template.rejectedReason && (
                       <p className="mt-1 text-[10px] text-[color:var(--color-muted)]">{template.rejectedReason}</p>

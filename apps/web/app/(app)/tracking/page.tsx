@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { activeAccount, api } from '@/lib/api';
 import { SiteForm } from './site-form';
+import { statusLabel } from '@/lib/status-labels';
 
 export const dynamic = 'force-dynamic';
 
@@ -178,7 +179,7 @@ export default async function TrackingPage({
             </thead>
             <tbody className="divide-y divide-[color:var(--color-line)]">
               {rows.map((event) => {
-                const forward = FORWARD[event.forwardStatus] ?? { label: event.forwardStatus, tone: 'neutral' as const };
+                const forward = FORWARD[event.forwardStatus] ?? { label: statusLabel(event.forwardStatus), tone: 'neutral' as const };
                 return (
                   <tr key={event.id}>
                     <td className="px-4 py-2">

@@ -12,6 +12,7 @@ import {
   SavedReplyForm,
   StateControls,
 } from '../thread-controls';
+import { statusLabel } from '@/lib/status-labels';
 
 export const dynamic = 'force-dynamic';
 
@@ -125,7 +126,7 @@ export default async function InboxThreadPage({ params }: { params: Promise<{ ha
           </CardTitle>
           <div className="flex items-center gap-2">
             <Badge tone={STATE_TONE[thread.conversation.state] ?? 'neutral'}>
-              {STATE_LABEL[thread.conversation.state] ?? thread.conversation.state}
+              {STATE_LABEL[thread.conversation.state] ?? statusLabel(thread.conversation.state)}
             </Badge>
             {thread.contact ? <Badge tone="neutral">{thread.contact.stage}</Badge> : <Badge tone="rejected">غير موجود في الـCRM</Badge>}
           </div>
@@ -194,7 +195,7 @@ export default async function InboxThreadPage({ params }: { params: Promise<{ ha
                     ) : null}
                     <p className="mt-1 text-[10px] text-[color:var(--color-muted)]">
                       {when(message.createdAt)}
-                      {inbound ? ' · وارد' : ` · صادر · ${message.status}`}
+                      {inbound ? ' · وارد' : ` · صادر · ${statusLabel(message.status)}`}
                       {message.templateName ? ` · قالب: ${message.templateName}` : ''}
                     </p>
                     {message.errorMessage ? (
@@ -288,7 +289,7 @@ export default async function InboxThreadPage({ params }: { params: Promise<{ ha
                   <div>
                     <p>{when(item.dueAt)}</p>
                     <p className="text-[10px] text-[color:var(--color-muted)]">
-                      {item.assignee.replace('user:', '')} · {item.status}
+                      {item.assignee.replace('user:', '')} · {statusLabel(item.status)}
                       {item.note ? ` · ${item.note}` : ''}
                     </p>
                   </div>

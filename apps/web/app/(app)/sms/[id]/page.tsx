@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmailCampaignActions } from '@/components/email-campaign-actions';
 import { activeAccount, api } from '@/lib/api';
+import { statusLabel } from '@/lib/status-labels';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,7 @@ export default async function EmailCampaignPage({ params }: { params: Promise<{ 
   if (!campaign) {
     return <p className="text-[12px] text-[color:var(--color-muted)]">الحملة غير موجودة.</p>;
   }
-  const status = STATUS[campaign.status] ?? { label: campaign.status, tone: 'neutral' as const };
+  const status = STATUS[campaign.status] ?? { label: statusLabel(campaign.status), tone: 'neutral' as const };
 
   return (
     <div className="flex flex-col gap-4">
@@ -70,7 +71,7 @@ export default async function EmailCampaignPage({ params }: { params: Promise<{ 
             </thead>
             <tbody className="divide-y divide-[color:var(--color-line)]">
               {campaign.recipients.map((recipient) => {
-                const row = ROW[recipient.status] ?? { label: recipient.status, tone: 'neutral' as const };
+                const row = ROW[recipient.status] ?? { label: statusLabel(recipient.status), tone: 'neutral' as const };
                 return (
                   <tr key={recipient.id}>
                     <td className="px-4 py-2" dir="ltr">

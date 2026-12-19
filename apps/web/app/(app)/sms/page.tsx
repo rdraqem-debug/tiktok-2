@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { api } from '@/lib/api';
+import { statusLabel } from '@/lib/status-labels';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,7 +81,7 @@ export default async function EmailPage() {
             </thead>
             <tbody className="divide-y divide-[color:var(--color-line)]">
               {campaigns.map((campaign) => {
-                const status = STATUS[campaign.status] ?? { label: campaign.status, tone: 'neutral' as const };
+                const status = STATUS[campaign.status] ?? { label: statusLabel(campaign.status), tone: 'neutral' as const };
                 return (
                   <tr key={campaign.id}>
                     <td className="px-4 py-2">

@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { activeAccount, api } from '@/lib/api';
 import { AgentRunButton } from './run-button';
+import { statusLabel } from '@/lib/status-labels';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,7 +62,7 @@ export default async function AgentsPage() {
                                 : 'rounded-full bg-[color:var(--color-line)] px-2 py-0.5 text-[10px]'
                             }
                           >
-                            {agent.lastRun.status}
+                            {statusLabel(agent.lastRun.status)}
                           </span>
                           <span className="tabular text-[11px] text-[color:var(--color-muted)]">
                             {new Date(agent.lastRun.startedAt).toISOString().replace('T', ' ').slice(0, 16)}

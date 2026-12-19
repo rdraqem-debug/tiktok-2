@@ -38,6 +38,15 @@ const STATUS_LABELS: Record<string, string> = {
   subscribed: "مشترك",
   unsubscribed: "ألغى الاشتراك",
   suppressed: "مكبوت",
+  not_connected: "مش مربوط",
+  skipped: "اتخطى",
+  open: "مفتوح",
+  applied: "اتطبّق",
+  confirmed: "مؤكد",
+  ENABLE: "مفعّلة",
+  DISABLE: "موقوفة",
+  opted_in: "موافق",
+  opted_out: "موقوف",
 };
 
 const KIND_LABELS: Record<string, string> = {

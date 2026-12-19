@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { api } from '@/lib/api';
+import { statusLabel } from '@/lib/status-labels';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,7 @@ export default async function ConnectionDetailPage({ params }: { params: Promise
       <div className="flex items-center gap-2">
         <h1 className="text-base font-semibold">{platform}</h1>
         <Badge tone={connection.status === 'connected' ? 'approved' : connection.status === 'unconfigured' ? 'neutral' : 'pending'}>
-          {connection.status}
+          {statusLabel(connection.status)}
         </Badge>
         <a href="/connections" className="ms-auto text-[11px] text-[color:var(--color-muted)]">رجوع</a>
       </div>

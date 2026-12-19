@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { api } from '@/lib/api';
+import { statusLabel } from '@/lib/status-labels';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +32,7 @@ export default async function DashboardPage() {
               <span className="flex items-center gap-2">
                 {platform.sentence ? <span className="text-[10px] text-[color:var(--color-muted)]">{platform.sentence}</span> : null}
                 <Badge tone={platform.status === 'connected' ? 'approved' : platform.status === 'unconfigured' ? 'neutral' : 'pending'}>
-                  {platform.status}
+                  {statusLabel(platform.status)}
                 </Badge>
               </span>
             </div>
@@ -63,7 +64,7 @@ export default async function DashboardPage() {
             <ul className="flex flex-col gap-1">
               {view.messages.byChannel.slice(0, 10).map((row, index) => (
                 <li key={index} className="flex justify-between">
-                  <span>{row.channel} · {row.status}{row.code !== 'none' ? ` · ${row.code}` : ''}</span>
+                  <span>{row.channel} · {statusLabel(row.status)}{row.code !== 'none' ? ` · ${row.code}` : ''}</span>
                   <span className="tabular">{row.count}</span>
                 </li>
               ))}
@@ -85,7 +86,7 @@ export default async function DashboardPage() {
       <Card>
         <CardHeader><CardTitle>التتبع</CardTitle></CardHeader>
         <CardContent className="text-[12px]">
-          <p>أحداث وصلت: {view.tracking.received} · مطابقة: {view.tracking.matched} · التحويل: {view.tracking.forward}</p>
+          <p>أحداث وصلت: {view.tracking.received} · مطابقة: {view.tracking.matched} · التحويل: {statusLabel(view.tracking.forward)}</p>
           {view.tracking.note ? <p className="mt-1 text-[11px] text-[color:var(--color-muted)]">{view.tracking.note}</p> : null}
         </CardContent>
       </Card>
